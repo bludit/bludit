@@ -388,6 +388,10 @@ GUIDE;
 		$previousPath = self::path('previous' . DS);
 		$previous = self::read($previousPath);
 		if (!self::writeFiles($current, $previousPath)) {
+			// The undo could be half written, put the old one back
+			if ($previous && !self::writeFiles($previous, $previousPath)) {
+				Log::set(__METHOD__ . LOG_SEP . 'Error restoring the previous version of the template');
+			}
 			return 'Error writing the previous version of the template';
 		}
 
@@ -396,7 +400,10 @@ GUIDE;
 			// still the live one. Put the current set and the undo back, so a
 			// failed save changes nothing and a later partial save doesn't
 			// publish the rejected changes
-			if (!self::writeFiles($current, self::path()) || ($previous && !self::writeFiles($previous, $previousPath))) {
+			// Both restores are attempted, one failing doesn't skip the other
+			$sourcesRestored = self::writeFiles($current, self::path());
+			$undoRestored = $previous ? self::writeFiles($previous, $previousPath) : true;
+			if (!$sourcesRestored || !$undoRestored) {
 				Log::set(__METHOD__ . LOG_SEP . 'Error restoring the template files after a failed save');
 			}
 			return 'Error writing the template files';
