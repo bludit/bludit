@@ -165,7 +165,7 @@ The whole design is 6 files. No PHP, no JavaScript files, no build step.
 2. If the request is vague, propose a direction (mood, palette, fonts, layout) in a few lines, then build it. Ask at most one question.
 3. Send every changed file in one save, each with its full content. Files not sent keep their content.
 4. The whole set is checked before saving. On an error nothing changes and the message says "<file> line <n>: <problem>": fix that line and save again.
-5. Tell the user what changed and which URLs to check: home, a post, a static page, a tag, /search/<word>, a missing page. One step of undo is available (revert), calling it again goes forward.
+5. Tell the user what changed and which URLs to check: home, a post, a static page, a tag, /search/<word>, a missing page.
 
 ## Files
 - layout.html: the frame of every page. Must print {{ head }} inside <head>, {{ styles }} inside <head>, and {{ content }} in the body.
@@ -383,48 +383,18 @@ GUIDE;
 			return $e->getMessage();
 		}
 
-		// One step of undo, the set before this save, written before publishing
-		// so a successful save always has its revert
-		$previousPath = self::path('previous' . DS);
-		$previous = self::read($previousPath);
-		if (!self::writeFiles($current, $previousPath)) {
-			// The undo could be half written, put the old one back
-			if ($previous && !self::writeFiles($previous, $previousPath)) {
-				Log::set(__METHOD__ . LOG_SEP . 'Error restoring the previous version of the template');
-			}
-			return 'Error writing the previous version of the template';
-		}
-
 		if (!self::writeSet($files, $compiled)) {
 			// The sources could be half written while the old compiled file is
-			// still the live one. Put the current set and the undo back, so a
-			// failed save changes nothing and a later partial save doesn't
-			// publish the rejected changes
-			// Both restores are attempted, one failing doesn't skip the other
-			$sourcesRestored = self::writeFiles($current, self::path());
-			$undoRestored = $previous ? self::writeFiles($previous, $previousPath) : true;
-			if (!$sourcesRestored || !$undoRestored) {
+			// still the live one. Put the current set back, so a failed save
+			// changes nothing and a later partial save doesn't publish the
+			// rejected changes
+			if (!self::writeFiles($current, self::path())) {
 				Log::set(__METHOD__ . LOG_SEP . 'Error restoring the template files after a failed save');
 			}
 			return 'Error writing the template files';
 		}
 
 		return true;
-	}
-
-	// Restores the set before the last save, the current set becomes the
-	// previous one, so a second revert undoes the revert
-	public static function revert()
-	{
-		$previousPath = self::path('previous' . DS);
-		if (!file_exists($previousPath . 'layout.html')) {
-			return 'There is no previous version';
-		}
-
-		$previous = self::read($previousPath);
-
-		// save() keeps the current set as the previous one
-		return self::save($previous);
 	}
 
 	// Copies the default set of the theme, the first time the theme runs

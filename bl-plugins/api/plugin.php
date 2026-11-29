@@ -293,10 +293,6 @@ class pluginAPI extends Plugin
 		// (PUT) /api/template
 		elseif (($method === 'PUT') && ($parameters[0] === 'template') && empty($parameters[1]) && $writePermissions) {
 			$data = $this->editTemplate($inputs);
-		}
-		// (POST) /api/template/revert
-		elseif (($method === 'POST') && ($parameters[0] === 'template') && isset($parameters[1]) && ($parameters[1] === 'revert') && $writePermissions) {
-			$data = $this->revertTemplate();
 		} else {
 			$this->response(401, 'Unauthorized', array('message' => 'Access denied or invalid endpoint.'));
 		}
@@ -996,28 +992,6 @@ class pluginAPI extends Plugin
 		return array(
 			'status' => '0',
 			'message' => 'Template saved.'
-		);
-	}
-
-	/*
-	 | Restores the template before the last save
-	 |
-	 | @return	array
-	 */
-	private function revertTemplate()
-	{
-		$result = HtmlTemplate::revert();
-		if ($result !== true) {
-			$this->setStatus(400);
-			return array(
-				'status' => '1',
-				'message' => $result
-			);
-		}
-
-		return array(
-			'status' => '0',
-			'message' => 'Template reverted.'
 		);
 	}
 

@@ -12,18 +12,6 @@ class template extends Plugin
 
 	public function post()
 	{
-		global $L;
-
-		if (isset($_POST['revert'])) {
-			$result = HtmlTemplate::revert();
-			if ($result !== true) {
-				Alert::set($result, ALERT_STATUS_FAIL);
-				return false;
-			}
-			Alert::set($L->get('The template has been reverted'));
-			return false;
-		}
-
 		$files = array();
 		$posted = isset($_POST['files']) && is_array($_POST['files']) ? $_POST['files'] : array();
 		foreach (HtmlTemplate::FILES as $name => $description) {
@@ -82,8 +70,6 @@ class template extends Plugin
 			$first = false;
 		}
 		$html .= '</div>';
-
-		$html .= '<button type="submit" name="revert" value="1" class="btn btn-secondary btn-sm mt-3">' . $L->get('Revert to the previous version') . '</button>';
 
 		// Placeholders the files can use
 		$html .= '<details class="mt-4"><summary class="fw-semibold">' . $L->get('Placeholders') . '</summary>';

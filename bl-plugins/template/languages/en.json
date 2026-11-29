@@ -9,7 +9,5 @@
 	"Description": "Description",
 	"Use": "Use",
 	"print": "print",
-	"Only in": "Only in",
-	"Revert to the previous version": "Revert to the previous version",
-	"The template has been reverted": "The template has been reverted"
+	"Only in": "Only in"
 }
