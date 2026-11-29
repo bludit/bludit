@@ -115,8 +115,9 @@ $GLOBALS['ALLOWED_IMG_MIMETYPES'] = array('image/gif', 'image/png', 'image/jpeg'
 // Allowed file extensions — used by API file upload and any non-image upload endpoint
 $GLOBALS['ALLOWED_FILE_EXTENSIONS'] = array('gif', 'png', 'jpg', 'jpeg', 'webp', 'avif', 'pdf', 'txt', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'tar', 'gz', 'mp3', 'mp4', 'wav', 'ogg', 'json', 'md');
 
-// Plugins directory, the database with all the plugins available to install
-define('PLUGINS_DIRECTORY_URL', 'https://raw.githubusercontent.com/bludit/plugins/main/index.json');
+// Plugins directory, the database with all the plugins available to install,
+// generated on every merge and published alone on the index branch
+define('PLUGINS_DIRECTORY_URL', 'https://raw.githubusercontent.com/bludit/plugins/index/index.json');
 
 // Schema version of the plugins directory supported by this version of Bludit
 define('PLUGINS_DIRECTORY_SCHEMA', 1);
