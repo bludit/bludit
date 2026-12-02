@@ -799,6 +799,14 @@ function editSettings($args)
     $args['adminColorMode'] = 'system';
   }
 
+  if (isset($args['loginBackground'])) {
+    $args['loginBackground'] = ($args['loginBackground'] === true || $args['loginBackground'] === 'true');
+  }
+
+  if (isset($args['loginCardStyle']) && !in_array($args['loginCardStyle'], array('glass', 'solid', 'dark-glass'), true)) {
+    $args['loginCardStyle'] = 'glass';
+  }
+
   if (isset($args['extremeFriendly'])) {
     $args['extremeFriendly'] = (($args['extremeFriendly'] == 'true') ? true : false);
   }

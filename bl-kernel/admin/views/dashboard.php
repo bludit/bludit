@@ -117,30 +117,35 @@ function dashboardActivityIcon($dictionaryKey) {
 ?>
 <div id="dashboard" class="container">
 
-    <!-- Header -->
-    <div class="dashboard-header">
-        <div>
-            <h1 class="dashboard-greeting"><span class="fa fa-hand-spock-o" id="hello-icon"></span><span id="hello-text"><?php echo $L->g('welcome') . ($name ? ', ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') : '') ?></span></h1>
+    <!-- Banner, the photo and the greeting follow the part of the day of the browser, see html/day-part.php -->
+    <div class="dashboard-header dashboard-banner">
+        <div class="dashboard-banner-text">
+            <div class="dashboard-date" id="jsdashboardDate"></div>
+            <h1 class="dashboard-greeting" id="hello-text"><?php echo $L->g('welcome') . ($name ? ', ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') : '') ?></h1>
         </div>
-        <a class="btn btn-primary dashboard-new-content" href="<?php echo HTML_PATH_ADMIN_ROOT . 'new-content' ?>"><span class="fa fa-plus"></span><?php $L->p('New content') ?></a>
+        <a class="btn btn-light dashboard-new-content" href="<?php echo HTML_PATH_ADMIN_ROOT . 'new-content' ?>"><span class="fa fa-plus"></span><?php $L->p('New content') ?></a>
     </div>
     <script>
-        $(document).ready(function() {
-            var hours = new Date().getHours()
-            var icon, greeting
+        (function() {
+            var greetings = {
+                morning:   <?php echo json_encode($L->g('good-morning'), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?>,
+                afternoon: <?php echo json_encode($L->g('good-afternoon'), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?>,
+                evening:   <?php echo json_encode($L->g('good-evening'), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?>,
+                night:     <?php echo json_encode($L->g('good-night'), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?>
+            };
             var suffix = <?php echo json_encode($name ? ', ' . $name : '', JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?>;
-            if (hours >= 6 && hours < 12) {
-                icon = 'fa-sun-o'; greeting = <?php echo json_encode($L->g('good-morning'), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?> + suffix
-            } else if (hours >= 12 && hours < 18) {
-                icon = 'fa-sun-o'; greeting = <?php echo json_encode($L->g('good-afternoon'), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?> + suffix
-            } else if (hours >= 18 && hours < 22) {
-                icon = 'fa-moon-o'; greeting = <?php echo json_encode($L->g('good-evening'), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?> + suffix
-            } else {
-                icon = 'fa-moon-o'; greeting = <?php echo json_encode($L->g('good-night'), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?> + suffix
+            var locale = <?php echo json_encode(str_replace('_', '-', $L->currentLanguage())) ?>;
+            var part = document.documentElement.getAttribute('data-day-part');
+            document.getElementById('hello-text').textContent = greetings[part] + suffix;
+            var options = { weekday: 'long', day: 'numeric', month: 'long' };
+            var date;
+            try {
+                date = new Date().toLocaleDateString(locale, options);
+            } catch (error) {
+                date = new Date().toLocaleDateString(undefined, options);
             }
-            $('#hello-icon').attr('class', 'fa ' + icon)
-            $('#hello-text').text(greeting)
-        });
+            document.getElementById('jsdashboardDate').textContent = date;
+        })();
     </script>
 
     <?php include(PATH_ADMIN_THEMES . $site->adminTheme() . DS . 'html' . DS . 'quick-search.php'); ?>

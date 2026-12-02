@@ -646,16 +646,73 @@ body.login {
 	margin: 8px 0 16px;
 }
 
+/* Banner with the photo of the part of the day, the same photo as the login */
+.dashboard-banner {
+	position: relative;
+	overflow: hidden;
+	align-items: flex-end;
+	min-height: 140px;
+	padding: 20px 24px;
+	border-radius: var(--radius-md);
+	color: #fff;
+	/* The average color of the photo, while the photo loads */
+	background: var(--day-part-color, #334155);
+	box-shadow: var(--shadow-md);
+}
+
+/* The photo, in its own layer to fade it in when it is ready */
+.dashboard-banner::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(180deg, rgba(2, 6, 23, 0) 30%, rgba(2, 6, 23, 0.55) 100%),
+		var(--day-part-image, none) center 45% / cover no-repeat;
+	opacity: 0;
+	transition: opacity 0.6s ease;
+}
+
+[data-bs-theme="dark"] .dashboard-banner::before {
+	background:
+		linear-gradient(180deg, rgba(2, 6, 23, 0.25) 0%, rgba(2, 6, 23, 0.7) 100%),
+		var(--day-part-image, none) center 45% / cover no-repeat;
+}
+
+.day-part-loaded .dashboard-banner::before {
+	opacity: 1;
+}
+
+.day-part-cached .dashboard-banner::before {
+	transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dashboard-banner::before {
+		transition: none;
+	}
+}
+
+.dashboard-banner > * {
+	position: relative;
+}
+
+.dashboard-banner-text {
+	text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+}
+
+.dashboard-date {
+	font-size: var(--font-size-base);
+	font-weight: var(--font-weight-medium);
+	opacity: 0.9;
+	margin-bottom: 2px;
+}
+
 .dashboard-greeting {
 	font-size: var(--font-size-2xl);
 	font-weight: var(--font-weight-bold);
-	color: var(--text-primary);
+	color: inherit;
 	margin: 0;
 	line-height: 1.2;
-}
-
-.dashboard-greeting .fa {
-	color: var(--color-warning);
 }
 
 .dashboard-new-content {
@@ -952,6 +1009,15 @@ a.dashboard-tag:hover {
 	.dashboard-header {
 		flex-direction: column;
 		align-items: stretch;
+	}
+
+	.dashboard-banner {
+		min-height: 120px;
+		padding: 16px 20px;
+	}
+
+	.dashboard-greeting {
+		font-size: var(--font-size-xl);
 	}
 
 	.dashboard-list li {
