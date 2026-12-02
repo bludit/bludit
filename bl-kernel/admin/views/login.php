@@ -38,7 +38,7 @@ echo '
 			class="form-control"
 			id="jsusername"
 			name="username"
-			placeholder="' . $L->g('Username') . '"
+			placeholder=" "
 			autocomplete="username"
 			autofocus
 			required>
@@ -61,7 +61,7 @@ echo '
 			class="form-control has-password-toggle"
 			id="jspassword"
 			name="password"
-			placeholder="' . $L->g('Password') . '"
+			placeholder=" "
 			autocomplete="current-password"
 			required>
 		<span class="input-icon">

@@ -13,6 +13,9 @@
 	<!-- Color mode -->
 	<?php include('html/color-mode.php'); ?>
 
+	<!-- Photo of the part of the day, only the dashboard has the banner -->
+	<?php if ($layout['view'] === 'dashboard') { include('html/day-part.php'); } ?>
+
 	<!-- CSS -->
 	<?php
 		// Admin uses Bootstrap 5, while the public-facing themes still ship with Bootstrap 4.

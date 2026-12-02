@@ -14,6 +14,8 @@ class Site extends dbJSON
 		'theme' =>		'flavor',
 		'adminTheme' =>		'booty',
 		'adminColorMode' =>	'system', // system, light or dark
+		'loginBackground' =>	true,
+		'loginCardStyle' =>	'glass', // glass, solid or dark-glass
 		'homepage' =>		'',
 		'pageNotFound' =>	'',
 		'uriPage' =>		'/',
@@ -331,6 +333,19 @@ class Site extends dbJSON
 	public function adminTheme()
 	{
 		return $this->getField('adminTheme');
+	}
+
+	// Returns true when the login page shows the photo of the part of the day
+	public function loginBackground()
+	{
+		return (bool) $this->getField('loginBackground');
+	}
+
+	// Returns the style of the login form over the photo: glass, solid or dark-glass
+	public function loginCardStyle()
+	{
+		$style = $this->getField('loginCardStyle');
+		return in_array($style, array('solid', 'dark-glass'), true) ? $style : 'glass';
 	}
 
 	// Returns the admin color mode: system, light or dark

@@ -84,6 +84,24 @@ echo Bootstrap::formInputHidden(array(
 		'class' => '',
 		'tip' => $L->g('Dark mode for the admin area. System follows the operating system preference.')
 	));
+
+	echo Bootstrap::formSelect(array(
+		'name' => 'loginBackground',
+		'label' => $L->g('Login background'),
+		'options' => array('true' => $L->g('Enabled'), 'false' => $L->g('Disabled')),
+		'selected' => ($site->loginBackground() ? 'true' : 'false'),
+		'class' => '',
+		'tip' => $L->g('Shows a photo of the time of day behind the login form.')
+	));
+
+	echo Bootstrap::formSelect(array(
+		'name' => 'loginCardStyle',
+		'label' => $L->g('Login form style'),
+		'options' => array('glass' => $L->g('Glass'), 'solid' => $L->g('Solid'), 'dark-glass' => $L->g('Dark glass')),
+		'selected' => $site->loginCardStyle(),
+		'class' => '',
+		'tip' => $L->g('How the login form looks over the background photo. Glass lets the photo show through.')
+	));
 	?>
 </div>
 
