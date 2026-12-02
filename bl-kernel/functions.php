@@ -800,7 +800,7 @@ function editSettings($args)
   }
 
   if (isset($args['loginBackground'])) {
-    $args['loginBackground'] = ($args['loginBackground'] === 'true');
+    $args['loginBackground'] = ($args['loginBackground'] === true || $args['loginBackground'] === 'true');
   }
 
   if (isset($args['loginCardStyle']) && !in_array($args['loginCardStyle'], array('glass', 'solid', 'dark-glass'), true)) {
