@@ -21,10 +21,19 @@
 	echo Bootstrap::formInputText(array(
 		'name'=>'new_username',
 		'label'=>$L->g('Username'),
-		'value'=>(isset($_POST['new_username'])?$_POST['new_username']:''),
+		'value'=>(isset($_POST['new_username'])?Sanitize::html($_POST['new_username']):''),
 		'class'=>'',
 		'placeholder'=>'',
 		'tip'=>''
+	));
+
+	echo Bootstrap::formInputText(array(
+		'name'=>'nickname',
+		'label'=>$L->g('Nickname'),
+		'value'=>(isset($_POST['nickname'])?Sanitize::html($_POST['nickname']):''),
+		'class'=>'',
+		'placeholder'=>'',
+		'tip'=>$L->g('The nickname is almost used in the themes to display the author of the content')
 	));
 
 	echo Bootstrap::formInputText(array(
@@ -59,7 +68,7 @@
 	echo Bootstrap::formInputText(array(
 		'name'=>'email',
 		'label'=>$L->g('Email'),
-		'value'=>(isset($_POST['email'])?$_POST['email']:''),
+		'value'=>(isset($_POST['email'])?Sanitize::html($_POST['email']):''),
 		'class'=>'',
 		'placeholder'=>'',
 		'tip'=>''

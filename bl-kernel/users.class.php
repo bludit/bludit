@@ -15,17 +15,25 @@ class Users extends dbJSON {
 		'tokenRemember'=>'',
 		'tokenAuth'=>'',
 		'tokenAuthTTL'=>'2009-03-15 14:00',
-		'twitter'=>'',
+		'website'=>'',
+		'twitter'=>'', // X, the key keeps the old name for compatibility with themes
 		'facebook'=>'',
 		'codepen'=>'',
 		'instagram'=>'',
 		'github'=>'',
 		'gitlab'=>'',
 		'linkedin'=>'',
+		'xing'=>'',
+		'telegram'=>'',
 		'mastodon'=>'',
 		'vk'=>'',
 		'youtube'=>'',
-		'bluesky'=>''
+		'bluesky'=>'',
+		'threads'=>'',
+		'tiktok'=>'',
+		'reddit'=>'',
+		'pinterest'=>'',
+		'twitch'=>''
 	);
 
 	function __construct()

@@ -33,10 +33,9 @@ if (strpos($_FILES['profilePictureInputFile']['name'], '.') === 0) {
 	ajaxResponse(1, $message);
 }
 
-// Sanitize username for filename to prevent issues with special characters
-$sanitizedUsername = Text::removeSpecialCharacters($username, '-');
-$sanitizedUsername = Text::removeQuotes($sanitizedUsername);
-$sanitizedUsername = Text::removeSpaces($sanitizedUsername, '-');
+// Final filename, the same one User::profilePicture() reads
+$filename = User::profilePictureFilename($username);
+$sanitizedUsername = basename($filename, '.png');
 
 // Check file extension
 $fileExtension = Filesystem::extension($_FILES['profilePictureInputFile']['name']);
@@ -59,9 +58,6 @@ if ($fileMimeType!==false) {
 
 // Tmp filename
 $tmpFilename = $sanitizedUsername.'.'.$fileExtension;
-
-// Final filename
-$filename = $sanitizedUsername.'.png';
 
 // Ensure Bludit tmp directory exists
 if (!Filesystem::directoryExists(PATH_TMP)) {

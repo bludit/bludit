@@ -95,6 +95,25 @@ echo Bootstrap::formInputHidden(array(
 			'placeholder' => '',
 			'tip' => ''
 		));
+
+		echo Bootstrap::formInputText(array(
+			'name' => 'website',
+			'label' => $L->g('Website'),
+			'value' => $user->website(),
+			'class' => '',
+			'placeholder' => 'https://',
+			'tip' => ''
+		));
+
+		echo Bootstrap::formTextarea(array(
+			'name' => 'description',
+			'label' => $L->g('Biography'),
+			'value' => $user->description(),
+			'class' => '',
+			'placeholder' => '',
+			'rows' => 4,
+			'tip' => $L->g('a-short-text-about-the-user-some-themes-display-it-next-to-the-content')
+		));
 		?>
 	</div>
 
@@ -105,19 +124,35 @@ echo Bootstrap::formInputHidden(array(
 				<div class="col-lg-4 col-sm-12 p-0 pe-2">
 					<label class="form-label" for="jsprofilePictureInputFile"><?php $L->p('Upload image'); ?></label>
 					<input type="file" class="form-control" id="jsprofilePictureInputFile" name="profilePictureInputFile">
-					<!-- <button id="jsbuttonRemovePicture" type="button" class="btn btn-primary w-100 mt-4 mb-4"><i class="fa fa-trash"></i> Remove picture</button> -->
+					<button id="jsbuttonRemovePicture" type="button" class="btn btn-secondary w-100 mt-3 mb-3<?php echo $user->profilePicture() ? '' : ' d-none' ?>"><?php $L->p('Remove profile picture'); ?></button>
 				</div>
 				<div class="col-lg-8 col-sm-12 p-0 text-center">
-					<img id="jsprofilePicturePreview" class="img-fluid img-thumbnail" alt="Profile picture preview" src="<?php echo (Sanitize::pathFile(PATH_UPLOADS_PROFILES . $user->username() . '.png') ? DOMAIN_UPLOADS_PROFILES . $user->username() . '.png?version=' . time() : HTML_PATH_CORE_IMG . 'default.svg') ?>" />
+					<img id="jsprofilePicturePreview" class="img-fluid img-thumbnail" alt="Profile picture preview" src="<?php echo ($user->profilePicture() ? $user->profilePicture() . '?version=' . time() : HTML_PATH_CORE_IMG . 'default.svg') ?>" />
 				</div>
 			</div>
 		</div>
 		<script>
-			// $("#jsbuttonRemovePicture").on("click", function() {
-			// 	var username = $("#jsusername").val();
-			// 	bluditAjax.removeProfilePicture(username);
-			// 	$("#jsprofilePicturePreview").attr("src", "<?php echo HTML_PATH_CORE_IMG . 'default.svg' ?>");
-			// });
+			$("#jsbuttonRemovePicture").on("click", function() {
+				var formData = new FormData();
+				formData.append('tokenCSRF', tokenCSRF);
+				formData.append('username', $("#jsusername").val());
+				$.ajax({
+					url: HTML_PATH_ADMIN_ROOT + "ajax/profile-picture-remove",
+					type: "POST",
+					data: formData,
+					cache: false,
+					contentType: false,
+					processData: false
+				}).done(function(data) {
+					if (data.status == 0) {
+						$("#jsprofilePicturePreview").attr("src", "<?php echo HTML_PATH_CORE_IMG . 'default.svg' ?>");
+						$("#jsprofilePictureInputFile").val("");
+						$("#jsbuttonRemovePicture").addClass("d-none");
+					} else {
+						showAlert(data.message);
+					}
+				});
+			});
 
 			$("#jsprofilePictureInputFile").on("change", function() {
 				var formData = new FormData();
@@ -134,6 +169,7 @@ echo Bootstrap::formInputHidden(array(
 				}).done(function(data) {
 					if (data.status == 0) {
 						$("#jsprofilePicturePreview").attr('src', data.absoluteURL + "?time=" + Math.random());
+						$("#jsbuttonRemovePicture").removeClass("d-none");
 					} else {
 						showAlert(data.message);
 					}
@@ -195,122 +231,38 @@ echo Bootstrap::formInputHidden(array(
 	<!-- Social Networks tab -->
 	<div class="tab-pane fade" id="social" role="tabpanel" aria-labelledby="nav-social-tab">
 		<?php
-		echo Bootstrap::formInputText(array(
-			'name' => 'twitter',
-			'label' => 'Twitter',
-			'value' => $user->twitter(),
-			'class' => '',
-			'placeholder' => '',
-			'tip' => ''
-		));
+		// Field => Label, the field "twitter" is X and keeps the old name for compatibility with themes
+		$socialNetworks = array(
+			'twitter' => 'X',
+			'facebook' => 'Facebook',
+			'instagram' => 'Instagram',
+			'threads' => 'Threads',
+			'bluesky' => 'Bluesky',
+			'mastodon' => 'Mastodon',
+			'linkedin' => 'LinkedIn',
+			'xing' => 'Xing',
+			'youtube' => 'YouTube',
+			'tiktok' => 'TikTok',
+			'twitch' => 'Twitch',
+			'reddit' => 'Reddit',
+			'pinterest' => 'Pinterest',
+			'telegram' => 'Telegram',
+			'vk' => 'VK',
+			'github' => 'GitHub',
+			'gitlab' => 'GitLab',
+			'codepen' => 'CodePen'
+		);
 
-		echo Bootstrap::formInputText(array(
-			'name' => 'facebook',
-			'label' => 'Facebook',
-			'value' => $user->facebook(),
-			'class' => '',
-			'placeholder' => '',
-			'tip' => ''
-		));
-
-		echo Bootstrap::formInputText(array(
-			'name' => 'codepen',
-			'label' => 'CodePen',
-			'value' => $user->codepen(),
-			'class' => '',
-			'placeholder' => '',
-			'tip' => ''
-		));
-
-		echo Bootstrap::formInputText(array(
-			'name' => 'instagram',
-			'label' => 'Instagram',
-			'value' => $user->instagram(),
-			'class' => '',
-			'placeholder' => '',
-			'tip' => ''
-		));
-
-		echo Bootstrap::formInputText(array(
-			'name' => 'gitlab',
-			'label' => 'GitLab',
-			'value' => $user->gitlab(),
-			'class' => '',
-			'placeholder' => '',
-			'tip' => ''
-		));
-
-		echo Bootstrap::formInputText(array(
-			'name' => 'github',
-			'label' => 'GitHub',
-			'value' => $user->github(),
-			'class' => '',
-			'placeholder' => '',
-			'tip' => ''
-		));
-
-		echo Bootstrap::formInputText(array(
-			'name' => 'linkedin',
-			'label' => 'LinkedIn',
-			'value' => $user->linkedin(),
-			'class' => '',
-			'placeholder' => '',
-			'tip' => ''
-		));
-
-		echo Bootstrap::formInputText(array(
-			'name' => 'xing',
-			'label' => 'Xing',
-			'value' => $user->xing(),
-			'class' => '',
-			'placeholder' => '',
-			'tip' => ''
-		));
-
-		echo Bootstrap::formInputText(array(
-			'name' => 'telegram',
-			'label' => 'Telegram',
-			'value' => $user->telegram(),
-			'class' => '',
-			'placeholder' => '',
-			'tip' => ''
-		));
-
-		echo Bootstrap::formInputText(array(
-			'name' => 'mastodon',
-			'label' => 'Mastodon',
-			'value' => $user->mastodon(),
-			'class' => '',
-			'placeholder' => '',
-			'tip' => ''
-		));
-
-		echo Bootstrap::formInputText(array(
-			'name' => 'vk',
-			'label' => 'VK',
-			'value' => $user->vk(),
-			'class' => '',
-			'placeholder' => '',
-			'tip' => ''
-		));
-
-		echo Bootstrap::formInputText(array(
-			'name' => 'youtube',
-			'label' => 'Youtube',
-			'value' => $user->youtube(),
-			'class' => '',
-			'placeholder' => '',
-			'tip' => ''
-		));
-
-		echo Bootstrap::formInputText(array(
-			'name' => 'bluesky',
-			'label' => 'Bluesky',
-			'value' => $user->bluesky(),
-			'class' => '',
-			'placeholder' => '',
-			'tip' => ''
-		));
+		foreach ($socialNetworks as $field => $label) {
+			echo Bootstrap::formInputText(array(
+				'name' => $field,
+				'label' => $label,
+				'value' => $user->getValue($field),
+				'class' => '',
+				'placeholder' => '',
+				'tip' => ''
+			));
+		}
 		?>
 	</div>
 </div>

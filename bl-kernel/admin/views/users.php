@@ -35,7 +35,7 @@ $list = $users->keys();
 foreach ($list as $username) {
 	try {
 		$user = new User($username);
-		$picture = Sanitize::pathFile(PATH_UPLOADS_PROFILES.$user->username().'.png') ? DOMAIN_UPLOADS_PROFILES.$user->username().'.png' : HTML_PATH_CORE_IMG.'default.svg';
+		$picture = $user->profilePicture() ? $user->profilePicture() : HTML_PATH_CORE_IMG.'default.svg';
 		$role = isset($roles[$user->role()]) ? $roles[$user->role()] : $L->g('Reader');
 
 		echo '<tr>';
