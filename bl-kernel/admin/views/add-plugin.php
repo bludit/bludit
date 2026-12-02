@@ -25,7 +25,7 @@ echo Bootstrap::formTitle(array('title' => $L->g('Upload a plugin')));
 
 echo '<p class="text-muted">' . $L->g('Select the zip file of the plugin, the plugin is verified before being installed') . '</p>';
 
-echo Bootstrap::formOpen(array('method' => 'post', 'enctype' => 'multipart/form-data', 'class' => 'mb-5'));
+echo Bootstrap::formOpen(array('method' => 'post', 'enctype' => 'multipart/form-data', 'class' => 'form-card mb-5'));
 echo Bootstrap::formInputHidden(array('name' => 'tokenCSRF', 'value' => $security->getTokenCSRF()));
 echo Bootstrap::formInputHidden(array('name' => 'action', 'value' => 'upload'));
 echo Bootstrap::formInputFile(array('name' => 'pluginZip', 'label' => $L->g('Zip file')));

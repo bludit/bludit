@@ -574,7 +574,18 @@ code {
 }
 
 .list-group-sortable {
-	cursor: pointer;
+	cursor: grab;
+}
+
+/* Plugins position, the sortable list in a card like the other lists */
+.table-card > .list-group-sortable .list-group-item {
+	padding: 10px 16px;
+	color: var(--text-primary);
+}
+
+.table-card > .list-group-sortable .fa {
+	margin-right: 8px;
+	color: var(--text-muted);
 }
 
 .modal-title {

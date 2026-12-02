@@ -7,10 +7,18 @@
 		<button type="button" class="btn btn-primary btn-sm jsbuttonSave" name="save"><?php $L->p('Save') ?></button>
 		<a class="btn btn-secondary btn-sm" href="<?php echo HTML_PATH_ADMIN_ROOT.'plugins' ?>" role="button"><?php $L->p('Cancel') ?></a>
 	</div>
-	<?php echo Bootstrap::pageTitle(array('title'=>$L->g('Plugins position'), 'icon'=>'tags')); ?>
+	<?php echo Bootstrap::pageTitle(array('title'=>$L->g('Plugins position'), 'icon'=>'puzzle-piece')); ?>
 </div>
 
-<div class="alert alert-primary"><?php $L->p('Drag and Drop to sort the plugins') ?></div>
+<?php
+	echo Bootstrap::link(array(
+		'title' => $L->g('Plugins'),
+		'href' => HTML_PATH_ADMIN_ROOT . 'plugins',
+		'icon' => 'arrow-left'
+	));
+?>
+
+<p class="text-muted mt-3"><?php $L->p('Drag and Drop to sort the plugins') ?></p>
 
 <?php
 	// Token CSRF
@@ -24,11 +32,13 @@
 		'value'=>''
 	));
 
-	echo '<ul class="list-group list-group-sortable">';
+	echo '<div class="table-card">';
+	echo '<ul class="list-group list-group-flush list-group-sortable">';
 	foreach ($plugins['siteSidebar'] as $Plugin) {
 		echo '<li class="list-group-item" data-plugin="'.$Plugin->className().'"><span class="fa fa-arrows-v"></span> '.$Plugin->name().'</li>';
 	}
 	echo '</ul>';
+	echo '</div>';
 ?>
 
 <?php echo Bootstrap::formClose(); ?>
