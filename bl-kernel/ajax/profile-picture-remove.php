@@ -16,7 +16,7 @@ if ($username===false) {
 }
 
 // Administrators can remove any picture, the other users only their own
-if ( ($login->role()!='admin') && ($login->username()!=$username) ) {
+if ( ($login->role()!='admin') && ($login->username()!==$username) ) {
 	ajaxResponse(1, 'Error in username.');
 }
 

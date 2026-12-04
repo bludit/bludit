@@ -11,7 +11,7 @@ if ($username===false) {
 	ajaxResponse(1, 'Error in username.');
 }
 
-if ( ($login->role()!='admin') && ($login->username()!=$username) ) {
+if ( ($login->role()!='admin') && ($login->username()!==$username) ) {
 	ajaxResponse(1, 'Error in username.');
 }
 

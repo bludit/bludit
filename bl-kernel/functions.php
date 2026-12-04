@@ -737,8 +737,8 @@ function createUser($args)
   $tmp['password'] = $args['new_password'];
   $tmp['role']   = $args['role'];
   $tmp['email']   = $args['email'];
-  // Themes display the nickname as the author, without one the byline is empty
-  $tmp['nickname'] = empty($args['nickname']) ? $tmp['username'] : $args['nickname'];
+  // Themes display the nickname as the author, without one (or only tags) the byline is empty
+  $tmp['nickname'] = Text::isEmpty(Sanitize::removeTags($args['nickname'] ?? '')) ? $tmp['username'] : $args['nickname'];
 
   // Add the user to the database
   if ($users->add($tmp)) {
