@@ -106,9 +106,20 @@ class User
 		return $this->getValue('registered');
 	}
 
+	public function website()
+	{
+		return $this->getValue('website');
+	}
+
+	// X, the field keeps the old name "twitter" for compatibility with themes
 	public function twitter()
 	{
 		return $this->getValue('twitter');
+	}
+
+	public function x()
+	{
+		return $this->twitter();
 	}
 
 	public function facebook()
@@ -171,15 +182,46 @@ class User
 		return $this->getValue('bluesky');
 	}
 
-	public function profilePicture()
+	public function threads()
+	{
+		return $this->getValue('threads');
+	}
+
+	public function tiktok()
+	{
+		return $this->getValue('tiktok');
+	}
+
+	public function reddit()
+	{
+		return $this->getValue('reddit');
+	}
+
+	public function pinterest()
+	{
+		return $this->getValue('pinterest');
+	}
+
+	public function twitch()
+	{
+		return $this->getValue('twitch');
+	}
+
+	// Returns the filename of the profile picture for a username, the file may not exist
+	// Used by the upload, the removal and the views, so all of them point to the same file
+	public static function profilePictureFilename($username)
 	{
 		// Sanitize username for filename to prevent issues with special characters
-		$username = $this->getValue('username');
 		$sanitizedUsername = Text::removeSpecialCharacters($username, '-');
 		$sanitizedUsername = Text::removeQuotes($sanitizedUsername);
 		$sanitizedUsername = Text::removeSpaces($sanitizedUsername, '-');
-		
-		$filename = $sanitizedUsername . '.png';
+		return $sanitizedUsername . '.png';
+	}
+
+	// Returns the URL of the profile picture, FALSE if the user doesn't have one
+	public function profilePicture()
+	{
+		$filename = self::profilePictureFilename($this->getValue('username'));
 		if (!file_exists(PATH_UPLOADS_PROFILES . $filename)) {
 			return false;
 		}
@@ -193,6 +235,7 @@ class User
 		$tmp['lastName'] 	= $this->lastName();
 		$tmp['nickname'] 	= $this->nickname();
 		$tmp['description'] 	= $this->description();
+		$tmp['website'] 	= $this->website();
 		$tmp['twitter'] 	= $this->twitter();
 		$tmp['facebook'] 	= $this->facebook();
 		$tmp['codepen'] 	= $this->codepen();
@@ -206,6 +249,11 @@ class User
 		$tmp['vk']		= $this->vk();
 		$tmp['youtube'] 	= $this->youtube();
 		$tmp['bluesky'] 	= $this->bluesky();
+		$tmp['threads'] 	= $this->threads();
+		$tmp['tiktok'] 		= $this->tiktok();
+		$tmp['reddit'] 		= $this->reddit();
+		$tmp['pinterest'] 	= $this->pinterest();
+		$tmp['twitch'] 		= $this->twitch();
 		$tmp['profilePicture']	= $this->profilePicture();
 
 		if ($returnsArray) {

@@ -681,6 +681,12 @@ function deleteUser($args)
   }
 
   if ($users->delete($username)) {
+    // Remove the profile picture, the next user with the same username starts without one
+    $profilePicture = PATH_UPLOADS_PROFILES . User::profilePictureFilename($username);
+    if (Sanitize::pathFile($profilePicture)) {
+      Filesystem::rmfile($profilePicture);
+    }
+
     // Add to syslog
     $syslog->add(array(
       'dictionaryKey' => 'user-deleted',
@@ -731,6 +737,8 @@ function createUser($args)
   $tmp['password'] = $args['new_password'];
   $tmp['role']   = $args['role'];
   $tmp['email']   = $args['email'];
+  // Themes display the nickname as the author, without one (or only tags) the byline is empty
+  $tmp['nickname'] = Text::isEmpty(Sanitize::removeTags($args['nickname'] ?? '')) ? $tmp['username'] : $args['nickname'];
 
   // Add the user to the database
   if ($users->add($tmp)) {
