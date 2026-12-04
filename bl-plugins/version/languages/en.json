@@ -13,6 +13,7 @@
 	"bludit-%s-is-available": "Bludit %s is available",
 	"you-have-the-last-version-of-bludit": "You have the last version of Bludit",
 	"unable-to-check-the-updates-of-bludit": "Unable to check the updates of Bludit",
+	"install-the-php-extension-sodium-or-openssl-to-check-and-install-the-updates-of-bludit": "Install the PHP extension sodium or openssl to check and install the updates of Bludit",
 	"the-new-version-of-bludit-requires-php-%s": "The new version of Bludit requires PHP %s",
 	"bludit-can-not-write-in-these-directories": "Bludit can not write in these directories",
 	"update-bludit-manually-replacing-the-files": "Update Bludit manually replacing the files, the directory bl-content must not be replaced.",

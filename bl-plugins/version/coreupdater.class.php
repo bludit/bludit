@@ -54,6 +54,11 @@ class CoreUpdater {
 	*/
 	public static function getRelease($force = false)
 	{
+		// Without sodium or openssl core.json can't be verified, no updates
+		if (!Signature::available()) {
+			return false;
+		}
+
 		$filename = self::cacheFilename();
 		$cached = file_exists($filename);
 		$expired = !$cached || ((time() - filemtime($filename)) > CORE_UPDATE_CACHE_TTL);
@@ -81,9 +86,8 @@ class CoreUpdater {
 	| Verify the signature of core.json and returns the release, FALSE when the
 	| content is not valid
 	|
-	| core.json is {"payload": base64, "signature": base64}, the signature is of
-	| the bytes of the payload, so the JSON inside is never parsed before the
-	| signature is verified
+	| core.json is a signed file, see Signature::open(), the JSON inside is never
+	| parsed before the signature is verified
 	|
 	| @content		string	Content of core.json
 	|
@@ -95,32 +99,8 @@ class CoreUpdater {
 			return false;
 		}
 
-		if (!function_exists('sodium_crypto_sign_verify_detached')) {
-			Log::set('CoreUpdater' . LOG_SEP . 'The PHP extension sodium is required to verify the updates.', LOG_TYPE_ERROR);
-			return false;
-		}
-
-		$json = json_decode($content, true);
-		if (!isset($json['payload'], $json['signature']) || !is_string($json['payload']) || !is_string($json['signature'])) {
-			return false;
-		}
-
-		$payload = base64_decode($json['payload'], true);
-		$signature = base64_decode($json['signature'], true);
-		$publicKey = base64_decode(CORE_UPDATE_PUBLIC_KEY, true);
-		if (($payload === false) || ($signature === false) || ($publicKey === false)) {
-			return false;
-		}
-		if ((strlen($signature) !== SODIUM_CRYPTO_SIGN_BYTES) || (strlen($publicKey) !== SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES)) {
-			return false;
-		}
-
-		try {
-			$valid = sodium_crypto_sign_verify_detached($signature, $payload, $publicKey);
-		} catch (Throwable $e) {
-			$valid = false;
-		}
-		if (!$valid) {
+		$payload = Signature::open($content, CORE_UPDATE_PUBLIC_KEYS);
+		if ($payload === false) {
 			Log::set('CoreUpdater' . LOG_SEP . 'The signature of core.json is not valid.', LOG_TYPE_ERROR);
 			return false;
 		}
