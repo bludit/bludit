@@ -68,10 +68,13 @@ class pluginVersion extends Plugin
 	{
 		if (!defined('CORE_UPDATE_URL')) {
 			// Updates of Bludit, core.json describes the last release of Bludit
-			// and it's signed, the signature is verified with this public key
-			// before trusting it
+			// and it's signed, the signatures are verified with these public
+			// keys before trusting it, see Signature::open()
 			define('CORE_UPDATE_URL', 'https://bludit.com/release/core.json');
-			define('CORE_UPDATE_PUBLIC_KEY', 'dJ2D9E+nfvZEweRZOsaXNZ67uMtw5LfrN2Jfitt9rqg=');
+			define('CORE_UPDATE_PUBLIC_KEYS', array(
+				'ed25519' => 'dJ2D9E+nfvZEweRZOsaXNZ67uMtw5LfrN2Jfitt9rqg=',
+				'ecdsa-p256-sha256' => 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQCVu3rN4op8RC9WljqMEquETdj64azOu3oxLHF3jiRTM5P0hO5lrAuS+SJd9mqJwagu9ithETKwo5aK6SLHndA=='
+			));
 
 			// Schema version of core.json supported by this version of Bludit
 			define('CORE_UPDATE_SCHEMA', 1);
@@ -103,7 +106,9 @@ class pluginVersion extends Plugin
 
 		$html = '';
 		$release = CoreUpdater::getRelease();
-		if ($release === false) {
+		if (!Signature::available()) {
+			$html .= '<div class="alert alert-warning">' . $L->g('Install the PHP extension sodium or openssl to check and install the updates of Bludit') . '</div>';
+		} elseif ($release === false) {
 			$html .= '<p>' . $L->g('Unable to check the updates of Bludit') . '</p>';
 		} elseif (!CoreUpdater::available($release)) {
 			$html .= '<p>' . $L->g('You have the last version of Bludit') . '</p>';

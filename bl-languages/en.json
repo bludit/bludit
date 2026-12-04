@@ -483,6 +483,7 @@
     "the-plugin-is-not-compatible-with-this-version-of-bludit": "The plugin is not compatible with this version of Bludit",
     "the-plugin-is-not-installed": "The plugin is not installed",
     "the-plugins-directory-is-not-available,-check-the-connection-of-your-server-to-the-internet": "The plugins directory is not available, check the connection of your server to the internet",
+    "install-the-php-extension-sodium-or-openssl-to-install-plugins-from-the-plugins-directory": "Install the PHP extension sodium or openssl to install plugins from the plugins directory",
     "the-zip-file-contains-invalid-file-names": "The zip file contains invalid file names",
     "the-zip-file-contains-symbolic-links": "The zip file contains symbolic links",
     "the-zip-file-does-not-contain-a-bludit-plugin,-the-file-pluginphp-is-missing": "The zip file does not contain a Bludit plugin, the file plugin.php is missing",

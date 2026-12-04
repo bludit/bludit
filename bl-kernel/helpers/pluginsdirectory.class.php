@@ -14,7 +14,9 @@ class PluginsDirectory {
 	// Absolute path to the cached index
 	public static function cacheFilename()
 	{
-		return PATH_TMP . 'plugins-directory.json';
+		// Only written with an index already verified, the name is not the one
+		// of the unsigned index cached by the versions before the signature
+		return PATH_TMP . 'plugins-directory-verified.json';
 	}
 
 	// Returns the amount of seconds since the cache was created, FALSE if there is no cache
@@ -37,6 +39,12 @@ class PluginsDirectory {
 	*/
 	public static function getIndex($force = false)
 	{
+		// Without sodium or openssl the index can't be verified, the plugins
+		// directory is not available, the user can still upload a zip file
+		if (!Signature::available()) {
+			return false;
+		}
+
 		$filename = self::cacheFilename();
 
 		$age = self::cacheAge();
@@ -70,7 +78,7 @@ class PluginsDirectory {
 	private static function download()
 	{
 		$signed = TCP::http(PLUGINS_DIRECTORY_URL, 'GET', true, 15);
-		$content = Ed25519::open($signed, PLUGINS_DIRECTORY_PUBLIC_KEY);
+		$content = Signature::open($signed, PLUGINS_DIRECTORY_PUBLIC_KEYS);
 		if ($content === false) {
 			Log::set('PluginsDirectory' . LOG_SEP . 'Unable to get a valid signed plugins directory from ' . PLUGINS_DIRECTORY_URL, LOG_TYPE_ERROR);
 			return false;
@@ -105,6 +113,10 @@ class PluginsDirectory {
 	*/
 	public static function getCachedIndex()
 	{
+		if (!Signature::available()) {
+			return false;
+		}
+
 		$filename = self::cacheFilename();
 		if (!file_exists($filename)) {
 			return false;

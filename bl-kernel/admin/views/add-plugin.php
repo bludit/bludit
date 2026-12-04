@@ -38,6 +38,15 @@ echo Bootstrap::formClose();
 
 echo Bootstrap::formTitle(array('title' => $L->g('Plugins directory')));
 
+// Without sodium or openssl the index can't be verified, nothing to retry
+if (!Signature::available()) {
+	echo Bootstrap::alert(array(
+		'class' => 'alert-warning',
+		'text' => $L->g('Install the PHP extension sodium or openssl to install plugins from the plugins directory')
+	));
+	return;
+}
+
 // The directory is not available, the user is still able to upload a zip file
 if ($pluginsDirectory === false) {
 	echo Bootstrap::alert(array(

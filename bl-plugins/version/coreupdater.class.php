@@ -54,6 +54,11 @@ class CoreUpdater {
 	*/
 	public static function getRelease($force = false)
 	{
+		// Without sodium or openssl core.json can't be verified, no updates
+		if (!Signature::available()) {
+			return false;
+		}
+
 		$filename = self::cacheFilename();
 		$cached = file_exists($filename);
 		$expired = !$cached || ((time() - filemtime($filename)) > CORE_UPDATE_CACHE_TTL);
@@ -81,7 +86,7 @@ class CoreUpdater {
 	| Verify the signature of core.json and returns the release, FALSE when the
 	| content is not valid
 	|
-	| core.json is a signed file, see Ed25519::open(), the JSON inside is never
+	| core.json is a signed file, see Signature::open(), the JSON inside is never
 	| parsed before the signature is verified
 	|
 	| @content		string	Content of core.json
@@ -94,7 +99,7 @@ class CoreUpdater {
 			return false;
 		}
 
-		$payload = Ed25519::open($content, CORE_UPDATE_PUBLIC_KEY);
+		$payload = Signature::open($content, CORE_UPDATE_PUBLIC_KEYS);
 		if ($payload === false) {
 			Log::set('CoreUpdater' . LOG_SEP . 'The signature of core.json is not valid.', LOG_TYPE_ERROR);
 			return false;
