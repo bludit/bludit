@@ -43,14 +43,11 @@ class PluginsDirectory {
 		$expired = ($age === false) || ($age > PLUGINS_DIRECTORY_CACHE_TTL);
 
 		if ($force || $expired) {
-			$content = TCP::http(PLUGINS_DIRECTORY_URL, 'GET', true, 15);
-			$index = self::parse($content);
-			if ($index !== false) {
+			$content = self::download();
+			if ($content !== false) {
 				file_put_contents($filename, $content, LOCK_EX);
-				return $index;
+				return self::parse($content);
 			}
-
-			Log::set('PluginsDirectory' . LOG_SEP . 'Unable to download the plugins directory from ' . PLUGINS_DIRECTORY_URL, LOG_TYPE_ERROR);
 
 			// The download failed, keep working with the cache when there is one
 			if ($age === false) {
@@ -59,6 +56,44 @@ class PluginsDirectory {
 		}
 
 		return self::parse(file_get_contents($filename));
+	}
+
+	/*
+	| Download the index and verify its signature, returns the content of the
+	| index, FALSE when it's not available or not valid
+	|
+	| The cache holds the index already verified, so reading it later is a
+	| plain JSON decode
+	|
+	| @return		string|false
+	*/
+	private static function download()
+	{
+		$signed = TCP::http(PLUGINS_DIRECTORY_URL, 'GET', true, 15);
+		$content = Ed25519::open($signed, PLUGINS_DIRECTORY_PUBLIC_KEY);
+		if ($content === false) {
+			Log::set('PluginsDirectory' . LOG_SEP . 'Unable to get a valid signed plugins directory from ' . PLUGINS_DIRECTORY_URL, LOG_TYPE_ERROR);
+			return false;
+		}
+
+		$index = self::decode($content);
+		if ($index === false) {
+			return false;
+		}
+
+		// Refuse an index older than the one already cached, an old index is
+		// signed too, serving it again would offer the versions of the plugins
+		// that were replaced, maybe for a security issue
+		$filename = self::cacheFilename();
+		if (file_exists($filename)) {
+			$cached = self::decode(file_get_contents($filename));
+			if (($cached !== false) && (strcmp($index['generated'], $cached['generated']) < 0)) {
+				Log::set('PluginsDirectory' . LOG_SEP . 'The plugins directory downloaded is older than the cached one, ignored.', LOG_TYPE_ERROR);
+				return false;
+			}
+		}
+
+		return $content;
 	}
 
 	/*
@@ -81,25 +116,14 @@ class PluginsDirectory {
 	| Parse and validate the index, returns the list of plugins or FALSE when
 	| the content is not a valid index
 	|
-	| @content		string	Content of index.json
+	| @content		string	Content of the index, already verified
 	|
 	| @return		array|false
 	*/
 	private static function parse($content)
 	{
-		if (empty($content)) {
-			return false;
-		}
-
-		$index = json_decode($content, true);
-		if (!is_array($index) || !isset($index['plugins']) || !is_array($index['plugins'])) {
-			return false;
-		}
-
-		// Refuse an index generated for a newer version of Bludit instead of
-		// reading it wrong, this is what allows the format to change later
-		if (!isset($index['schema']) || ($index['schema'] > PLUGINS_DIRECTORY_SCHEMA)) {
-			Log::set('PluginsDirectory' . LOG_SEP . 'The plugins directory requires a newer version of Bludit.', LOG_TYPE_ERROR);
+		$index = self::decode($content);
+		if ($index === false) {
 			return false;
 		}
 
@@ -120,6 +144,38 @@ class PluginsDirectory {
 		}
 
 		return $plugins;
+	}
+
+	/*
+	| Decode the index and check its format, returns the whole index, FALSE when
+	| the content is not a valid index
+	|
+	| @content		string	Content of the index, already verified
+	|
+	| @return		array|false
+	*/
+	private static function decode($content)
+	{
+		if (empty($content) || !is_string($content)) {
+			return false;
+		}
+
+		$index = json_decode($content, true);
+		if (!is_array($index) || !isset($index['plugins']) || !is_array($index['plugins'])) {
+			return false;
+		}
+		if (!isset($index['generated']) || !is_string($index['generated'])) {
+			return false;
+		}
+
+		// Refuse an index generated for a newer version of Bludit instead of
+		// reading it wrong, this is what allows the format to change later
+		if (!isset($index['schema']) || ($index['schema'] > PLUGINS_DIRECTORY_SCHEMA)) {
+			Log::set('PluginsDirectory' . LOG_SEP . 'The plugins directory requires a newer version of Bludit.', LOG_TYPE_ERROR);
+			return false;
+		}
+
+		return $index;
 	}
 
 	// Returns only the plugins compatible with this version of Bludit

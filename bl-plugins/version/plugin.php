@@ -71,7 +71,7 @@ class pluginVersion extends Plugin
 			// and it's signed, the signature is verified with this public key
 			// before trusting it
 			define('CORE_UPDATE_URL', 'https://bludit.com/release/core.json');
-			define('CORE_UPDATE_PUBLIC_KEY', 'niZhKjSwwQYmedL+v2SvrNROHyxWn6elld63DcEbEPY=');
+			define('CORE_UPDATE_PUBLIC_KEY', 'dJ2D9E+nfvZEweRZOsaXNZ67uMtw5LfrN2Jfitt9rqg=');
 
 			// Schema version of core.json supported by this version of Bludit
 			define('CORE_UPDATE_SCHEMA', 1);

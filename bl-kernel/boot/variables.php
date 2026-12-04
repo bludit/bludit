@@ -116,8 +116,11 @@ $GLOBALS['ALLOWED_IMG_MIMETYPES'] = array('image/gif', 'image/png', 'image/jpeg'
 $GLOBALS['ALLOWED_FILE_EXTENSIONS'] = array('gif', 'png', 'jpg', 'jpeg', 'webp', 'avif', 'pdf', 'txt', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'tar', 'gz', 'mp3', 'mp4', 'wav', 'ogg', 'json', 'md');
 
 // Plugins directory, the database with all the plugins available to install,
-// generated on every merge and published alone on the index branch
-define('PLUGINS_DIRECTORY_URL', 'https://raw.githubusercontent.com/bludit/plugins/index/index.json');
+// generated on every merge and published alone on the index branch, signed,
+// the signature is verified with this public key before trusting it. It's not
+// the key of the updates of Bludit, a leak of one doesn't compromise the other
+define('PLUGINS_DIRECTORY_URL', 'https://raw.githubusercontent.com/bludit/plugins/index/index.signed.json');
+define('PLUGINS_DIRECTORY_PUBLIC_KEY', 'tfzb4RbJXyI4daM5Y/+crwLXorLa2jjkJ1PjgtawzJ0=');
 
 // Schema version of the plugins directory supported by this version of Bludit
 define('PLUGINS_DIRECTORY_SCHEMA', 1);
