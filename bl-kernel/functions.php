@@ -1156,12 +1156,28 @@ function ajaxResponse($status = 0, $message = "", $data = array())
 | @return	string/boolean	Path and filename of the new image or FALSE if there were some error
 */
 
-// Strips active content from an SVG file in-place using DOMDocument.
-// Removes <script>, <foreignObject>, on* event attributes, javascript: URIs,
-// and <use> elements with external hrefs. Returns false if the file cannot be
-// parsed as valid XML, so callers should treat false as a rejection.
+// Cleans an SVG file in place, it keeps only the elements and attributes of a
+// static image. Anything else is removed: scripts, animations, iframes,
+// foreignObject, event attributes (on*) and links that are not to the same
+// document (#id) or an embedded raster image. It's an allowlist, an element
+// or a trick not listed here is removed instead of slipping through.
+// Returns false if the file is not valid XML or has a DOCTYPE, callers treat
+// false as a rejection.
 function sanitizeSVG($file)
 {
+	// Elements of a static image, the comparison is case sensitive like XML
+	$allowedElements = array(
+		'svg', 'g', 'defs', 'symbol', 'use', 'title', 'desc', 'metadata', 'switch', 'style',
+		'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon',
+		'text', 'tspan', 'textPath', 'image',
+		'linearGradient', 'radialGradient', 'stop', 'pattern', 'clipPath', 'mask', 'marker',
+		'filter', 'feBlend', 'feColorMatrix', 'feComponentTransfer', 'feComposite',
+		'feConvolveMatrix', 'feDiffuseLighting', 'feDisplacementMap', 'feDistantLight',
+		'feDropShadow', 'feFlood', 'feFuncA', 'feFuncB', 'feFuncG', 'feFuncR',
+		'feGaussianBlur', 'feMerge', 'feMergeNode', 'feMorphology', 'feOffset',
+		'fePointLight', 'feSpecularLighting', 'feSpotLight', 'feTile', 'feTurbulence'
+	);
+
 	$content = file_get_contents($file);
 	if ($content === false) {
 		return false;
@@ -1176,61 +1192,48 @@ function sanitizeSVG($file)
 		return false;
 	}
 
-	// Reject any document with a DOCTYPE. Entity definitions would otherwise
-	// survive into the output, and content entity references are not expanded
-	// into the DOM — so the XPath filters never see them and a downstream
-	// parser could reintroduce active content (XXE / entity expansion).
+	// A DOCTYPE can define entities the checks below never see (XXE, entity
+	// expansion), SVG images don't need one
 	if ($dom->doctype !== null) {
 		return false;
 	}
 
 	$xpath = new DOMXPath($dom);
 
-	// Remove <script> elements. Use local-name() so namespaced SVG elements
-	// (xmlns="http://www.w3.org/2000/svg") are matched too.
-	foreach (iterator_to_array($xpath->query('//*[local-name()="script"]')) as $node) {
+	// Processing instructions, for example xml-stylesheet
+	foreach (iterator_to_array($xpath->query('//processing-instruction()')) as $node) {
 		$node->parentNode->removeChild($node);
 	}
 
-	// Remove <foreignObject> — can embed arbitrary HTML (namespace-agnostic).
-	foreach (iterator_to_array($xpath->query('//*[local-name()="foreignObject"]')) as $node) {
-		$node->parentNode->removeChild($node);
-	}
+	foreach (iterator_to_array($xpath->query('//*')) as $element) {
+		// Elements in the SVG namespace (or without one) and in the list,
+		// an <html:script> or <iframe> in another namespace is removed too
+		$svgNamespace = ($element->namespaceURI === null || $element->namespaceURI === 'http://www.w3.org/2000/svg');
+		if (!$svgNamespace || !in_array($element->localName, $allowedElements, true)) {
+			$element->parentNode->removeChild($element);
+			continue;
+		}
 
-	// Remove on* event attributes and javascript: URIs from every element.
-	// Collect the attribute nodes (not their names) and remove them with
-	// removeAttributeNode() so namespaced attributes such as xlink:href are
-	// handled — removeAttribute('href') cannot match a prefixed attribute,
-	// and PHP reports their ->name as the bare local name anyway.
-	foreach ($xpath->query('//*') as $element) {
 		$toRemove = array();
 		foreach ($element->attributes as $attr) {
-			$name  = strtolower($attr->localName);
-			// Strip control characters/whitespace before the scheme check —
-			// browsers ignore them, so "java&#x0A;script:" would otherwise
-			// slip past a plain strpos('javascript:').
+			$name = strtolower($attr->localName);
+			// Browsers ignore control characters and spaces in a URL scheme
 			$value = strtolower(preg_replace('/[\x00-\x20\x7f]+/', '', $attr->value));
+
 			if (strpos($name, 'on') === 0) {
+				// Event attributes, onload, onclick...
 				$toRemove[] = $attr;
-			} elseif (in_array($name, array('href', 'action', 'formaction', 'src'), true)
-				&& strpos($value, 'javascript:') !== false) {
-				$toRemove[] = $attr;
+			} elseif ($name === 'href') {
+				// href and xlink:href, only to the same document or a raster image
+				$fragment = (strpos($value, '#') === 0);
+				$rasterImage = (bool) preg_match('#^data:image/(png|jpe?g|gif|webp|avif)[;,]#', $value);
+				if (!$fragment && !$rasterImage) {
+					$toRemove[] = $attr;
+				}
 			}
 		}
-		foreach ($toRemove as $attrNode) {
-			$element->removeAttributeNode($attrNode);
-		}
-	}
-
-	// Remove <use> elements that reference external documents (namespace-agnostic).
-	foreach (iterator_to_array($xpath->query('//*[local-name()="use"]')) as $node) {
-		$href = $node->getAttribute('href');
-		if (empty($href)) {
-			$href = $node->getAttributeNS('http://www.w3.org/1999/xlink', 'href');
-		}
-		// Only allow same-document fragment references (#id).
-		if (!empty($href) && strpos($href, '#') !== 0) {
-			$node->parentNode->removeChild($node);
+		foreach ($toRemove as $attr) {
+			$element->removeAttributeNode($attr);
 		}
 	}
 
