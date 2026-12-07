@@ -27,7 +27,11 @@ foreach ($themes as $theme) {
   if ($theme['locked']) {
     echo '<a target="_blank" href="https://pro.bludit.com"><span class="fa fa-lock"></span> ' . $L->g('Requires Bludit PRO') . '</a>';
   } elseif ($theme['dirname'] != $site->theme()) {
-    echo '<a href="' . HTML_PATH_ADMIN_ROOT . 'install-theme/' . $theme['dirname'] . '">' . $L->g('Activate') . '</a>';
+    // Only by POST with the CSRF token, never by a GET link
+    echo '<form method="post" class="d-inline" action="' . HTML_PATH_ADMIN_ROOT . 'install-theme/' . $theme['dirname'] . '">';
+    echo '<input type="hidden" name="tokenCSRF" value="' . $security->getTokenCSRF() . '">';
+    echo '<button type="submit" class="btn btn-link p-0 border-0 align-baseline">' . $L->g('Activate') . '</button>';
+    echo '</form>';
   } else {
     if (isset($theme['plugin'])) {
       echo '<a href="' . HTML_PATH_ADMIN_ROOT . 'configure-plugin/' . $theme['plugin'] . '">' . $L->g('Settings') . '</a>';

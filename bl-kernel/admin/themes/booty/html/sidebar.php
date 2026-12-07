@@ -95,7 +95,7 @@
 		<a class="nav-link<?php echo $sidebarActive('profile') ?>" href="<?php echo HTML_PATH_ADMIN_ROOT.'edit-user/'.$login->username() ?>"><span class="fa fa-user"></span><?php $L->p('Profile') ?></a>
 	</li>
 	<li class="nav-item">
-		<a class="nav-link" href="<?php echo HTML_PATH_ADMIN_ROOT.'logout' ?>"><span class="fa fa-arrow-circle-right"></span><?php $L->p('Logout') ?></a>
+		<a class="nav-link" href="#" onclick="document.getElementById('jsformLogout').submit(); return false;"><span class="fa fa-arrow-circle-right"></span><?php $L->p('Logout') ?></a>
 	</li>
 
 	<?php if (!defined('BLUDIT_PRO')): ?>

@@ -42,6 +42,18 @@ function pluginUpdateAvailable($plugin, $pluginsAvailable) {
 
 // Buttons to update and delete a plugin, plain forms so the action is a POST
 // protected by the tokenCSRF, the links to activate and deactivate are GET
+// A button inside a POST form, it looks like the other links. Changes are made
+// only by POST with the CSRF token, never by a GET link
+function postLink($url, $text) {
+	global $security;
+
+	$html  = '<form method="post" class="d-inline" action="' . $url . '">';
+	$html .= '<input type="hidden" name="tokenCSRF" value="' . $security->getTokenCSRF() . '">';
+	$html .= '<button type="submit" class="btn btn-link p-0 border-0 align-baseline">' . $text . '</button>';
+	$html .= '</form>';
+	return $html;
+}
+
 function pluginActions($plugin, $pluginsAvailable) {
 	global $L;
 	global $security;
@@ -121,7 +133,7 @@ foreach ($pluginsInstalled as $plugin) {
 	if (method_exists($plugin, 'form')) {
 		echo '<a href="' . HTML_PATH_ADMIN_ROOT . 'configure-plugin/' . $plugin->className() . '">' . $L->g('Settings') . '</a>';
 	}
-	echo '<a href="' . HTML_PATH_ADMIN_ROOT . 'uninstall-plugin/' . $plugin->className() . '">' . $L->g('Deactivate') . '</a>';
+	echo postLink(HTML_PATH_ADMIN_ROOT . 'uninstall-plugin/' . $plugin->className(), $L->g('Deactivate'));
 	echo pluginActions($plugin, $pluginsAvailable);
 	echo '</div>';
 	echo '</td>';
@@ -175,7 +187,7 @@ foreach ($pluginsNotInstalled as $plugin) {
 	if ($plugin->locked()) {
 		$activate = '<a target="_blank" href="https://pro.bludit.com"><span class="fa fa-lock"></span> ' . $L->g('Requires Bludit PRO') . '</a>';
 	} else {
-		$activate = '<a href="' . HTML_PATH_ADMIN_ROOT . 'install-plugin/' . $plugin->className() . '">' . $L->g('Activate') . '</a>';
+		$activate = postLink(HTML_PATH_ADMIN_ROOT . 'install-plugin/' . $plugin->className(), $L->g('Activate'));
 	}
 
 	echo '<td class="align-middle w-25">

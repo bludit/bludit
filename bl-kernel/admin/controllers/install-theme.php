@@ -18,13 +18,13 @@ checkRole(array('admin'));
 // POST Method
 // ============================================================================
 
+// Only by POST, the token is checked for every POST request, a GET link from
+// another site can't change the theme
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+	activateTheme($layout['parameters']);
+}
+
 // ============================================================================
 // Main after POST
 // ============================================================================
-$themeDirectory = $layout['parameters'];
-
-// Activate theme
-activateTheme($themeDirectory);
-
-// Redirect
 Redirect::page('themes');
