@@ -1167,11 +1167,11 @@ function sanitizeSVG($file)
 {
 	// Elements of a static image, the comparison is case sensitive like XML
 	$allowedElements = array(
-		'svg', 'g', 'defs', 'symbol', 'use', 'title', 'desc', 'metadata', 'switch', 'style',
+		'svg', 'g', 'defs', 'symbol', 'use', 'view', 'title', 'desc', 'metadata', 'switch', 'style',
 		'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon',
 		'text', 'tspan', 'textPath', 'image',
 		'linearGradient', 'radialGradient', 'stop', 'pattern', 'clipPath', 'mask', 'marker',
-		'filter', 'feBlend', 'feColorMatrix', 'feComponentTransfer', 'feComposite',
+		'filter', 'feBlend', 'feColorMatrix', 'feComponentTransfer', 'feComposite', 'feImage',
 		'feConvolveMatrix', 'feDiffuseLighting', 'feDisplacementMap', 'feDistantLight',
 		'feDropShadow', 'feFlood', 'feFuncA', 'feFuncB', 'feFuncG', 'feFuncR',
 		'feGaussianBlur', 'feMerge', 'feMergeNode', 'feMorphology', 'feOffset',
