@@ -10,5 +10,7 @@
 	"context-menu-tip": "Empty field to disable the editor’s context menu.",
 	"codesample-languages": "Codesample languages",
 	"codesample-supported-laguages": "Programming languages supported by Prism.",
-	"plugins-tip": "Plugins separated by spaces. Available:"
+	"plugins-tip": "Plugins separated by spaces. Available:",
+	"floating-toolbar": "Floating toolbar",
+	"floating-toolbar-tip": "Shows a small toolbar with bold, italic, link, headings and quote when text is selected."
 }

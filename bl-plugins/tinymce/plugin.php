@@ -21,7 +21,8 @@ class pluginTinymce extends Plugin
 			'toolbar2' => '',
 			'contextmenu' => 'link image table',
 			'plugins' => 'code autolink image link pagebreak advlist lists table fullscreen media searchreplace wordcount charmap codesample',
-			'codesampleLanguages' => 'HTML/XML markup|JavaScript javascript|CSS css|PHP php|Ruby ruby|Python python|Java java|C c|C# csharp|C++ cpp'
+			'codesampleLanguages' => 'HTML/XML markup|JavaScript javascript|CSS css|PHP php|Ruby ruby|Python python|Java java|C c|C# csharp|C++ cpp',
+			'quickbars' => true
 		);
 	}
 
@@ -41,6 +42,15 @@ class pluginTinymce extends Plugin
 		$html .= '<div>';
 		$html .= '<label>' . $L->get('toolbar-bottom') . '</label>';
 		$html .= '<input name="toolbar2" id="jstoolbar2" type="text" dir="auto" value="' . $this->getValue('toolbar2') . '">';
+		$html .= '</div>';
+
+		$html .= '<div>';
+		$html .= '<label>' . $L->get('floating-toolbar') . '</label>';
+		$html .= '<select name="quickbars" id="jsquickbars">';
+		$html .= '<option value="true" ' . ($this->getValue('quickbars') === true ? 'selected' : '') . '>' . $L->get('Enabled') . '</option>';
+		$html .= '<option value="false" ' . ($this->getValue('quickbars') === false ? 'selected' : '') . '>' . $L->get('Disabled') . '</option>';
+		$html .= '</select>';
+		$html .= '<span class="tip">' . $L->get('floating-toolbar-tip') . '</span>';
 		$html .= '</div>';
 
 		$html .= '<div>';
@@ -123,6 +133,12 @@ class pluginTinymce extends Plugin
 			$this->availablePlugins()
 		));
 
+		// The floating toolbar is enabled from its own setting
+		$plugins = array_values(array_diff($plugins, array('quickbars')));
+		if ($this->getValue('quickbars')) {
+			$plugins[] = 'quickbars';
+		}
+
 		$codesampleLanguages = array();
 		if (in_array('codesample', $plugins)) {
 			foreach (explode('|', $this->getValue('codesampleLanguages')) as $codesampleLang) {
@@ -168,7 +184,10 @@ class pluginTinymce extends Plugin
 			'images_file_types' => implode(',', $GLOBALS['ALLOWED_IMG_EXTENSION']),
 			'link_default_protocol' => 'https',
 			'link_context_toolbar' => true,
-			'media_live_embeds' => true
+			'media_live_embeds' => true,
+			// quickbars: floating toolbar when text is selected, nothing on empty lines
+			'quickbars_selection_toolbar' => 'bold italic | quicklink h2 h3 blockquote',
+			'quickbars_insert_toolbar' => false
 		);
 
 		$language = $this->language();

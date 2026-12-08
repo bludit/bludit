@@ -630,7 +630,7 @@ function install($adminPassword, $timezone)
 				'toolbar2' => '',
 				'contextmenu' => 'link image table',
 				'plugins' => 'code autolink image link pagebreak advlist lists table fullscreen media searchreplace wordcount emoticons charmap codesample',
-				'codesampleLanguages' => 'HTML/XML markup|JavaScript javascript|CSS css|PHP php|Ruby ruby|Python python|Java java|C c|C# sharp|C++ cpp'
+				'codesampleLanguages' => 'HTML/XML markup|JavaScript javascript|CSS css|PHP php|Ruby ruby|Python python|Java java|C c|C# csharp|C++ cpp'
 			),
 			JSON_PRETTY_PRINT
 		),

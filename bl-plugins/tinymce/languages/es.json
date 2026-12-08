@@ -9,5 +9,7 @@
     "context-menu-tip": "Campo vacío para desactivar el menú contextual del editor.",
     "codesample-languages": "Lenguajes de ejemplo de código",
     "codesample-supported-laguages": "Lenguajes de programación compatibles con Prism.",
-    "plugins-tip": "Plugins separados por espacios. Disponibles:"
+    "plugins-tip": "Plugins separados por espacios. Disponibles:",
+    "floating-toolbar": "Barra flotante",
+    "floating-toolbar-tip": "Muestra una pequeña barra con negrita, cursiva, enlace, títulos y cita al seleccionar texto."
 }
