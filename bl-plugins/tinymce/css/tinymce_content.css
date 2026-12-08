@@ -1,6 +1,16 @@
+/* Editor content, the body has the class bludit-light or bludit-dark from the admin color mode */
+
 body.mce-content-body {
 	padding: 10px 5% !important;
 	font-size: 16px;
+	background: #FFFFFF;
+	color: #1E293B;
+}
+
+body.bludit-dark {
+	color-scheme: dark;
+	background: #172033;
+	color: #E2E8F0;
 }
 
 .mce-content-body img {
@@ -8,13 +18,30 @@ body.mce-content-body {
 	height: auto;
 }
 
+.mce-content-body figure.image {
+	display: table;
+	margin: 1rem 0;
+}
+
+.mce-content-body figure.image figcaption {
+	display: table-caption;
+	caption-side: bottom;
+	padding-top: 0.25rem;
+	font-size: 0.875em;
+	color: #64748B;
+}
+
 .mce-content-body .mce-pagebreak {
 	height: 5px !important;
 }
 
 .mce-content-body a {
-	color: #4a90e2;
+	color: #0078D4;
 	text-decoration: none;
+}
+
+.bludit-dark a {
+	color: #3B9EFF;
 }
 
 .mce-content-body p,
@@ -32,6 +59,35 @@ body.mce-content-body {
 .mce-content-body blockquote {
 	padding: 10px 20px;
 	margin: 0 0 20px 20px;
-	border-left: 5px solid #eee;
+	border-left: 5px solid #E2E8F0;
 	font-style: italic;
+}
+
+.bludit-dark blockquote {
+	border-left-color: #34435D;
+}
+
+.mce-content-body code {
+	padding: 0.1em 0.3em;
+	border-radius: 3px;
+	background: rgba(0, 0, 0, .07);
+}
+
+.bludit-dark code {
+	background: rgba(255, 255, 255, .09);
+}
+
+.mce-content-body table {
+	border-collapse: collapse;
+}
+
+.mce-content-body table td,
+.mce-content-body table th {
+	padding: 0.4rem;
+	border: 1px solid #CBD5E1;
+}
+
+.bludit-dark table td,
+.bludit-dark table th {
+	border-color: #34435D;
 }
