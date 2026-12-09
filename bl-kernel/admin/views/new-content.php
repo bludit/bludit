@@ -51,6 +51,43 @@ $saveLabel = ($saveStatus == 'draft' ? $L->g('Save as draft') : $L->g('Publish')
 $otherStatus = ($saveStatus == 'draft' ? 'publish' : 'draft');
 $otherLabel = ($saveStatus == 'draft' ? $L->g('Publish') : $L->g('Save as draft'));
 ?>
+<!-- Top bar: the status on the left, the options, preview and save on the right -->
+<div id="jseditorToolbar" class="mb-2">
+	<div id="jswritingStatus" class="writing-status small text-muted">
+		<span id="jsscheduleBadge" class="status-badge status-badge-inline status-scheduled d-none"><span class="fa fa-clock-o"></span> <?php $L->p('Scheduled') ?></span>
+		<span id="jsautosaveStatus"></span>
+		<span id="jswordCount"></span>
+	</div>
+
+	<div id="jseditorToolbarRight" class="d-flex align-items-center gap-1" role="group" aria-label="<?php $L->p('Options') ?>">
+		<div id="jseditorOptions" class="d-flex align-items-center gap-1">
+			<button type="button" class="btn btn-light d-none d-lg-inline-block" id="jsfocusMode" aria-pressed="false" title="<?php $L->p('Focus mode') ?> (Ctrl+Shift+Alt+F)"><span class="fa fa-expand"></span><span class="visually-hidden"><?php $L->p('Focus mode') ?></span></button>
+			<?php Theme::plugins('editorToolbar') ?>
+			<div class="btn-group btn-group-sm">
+				<button type="button" class="btn btn-light dropdown-toggle" id="jsoptionsDropdown" data-bs-toggle="dropdown" aria-expanded="false"><span class="fa fa-sliders"></span> <span class="btn-label"><?php $L->p('Options') ?></span></button>
+				<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="jsoptionsDropdown">
+					<li><a class="dropdown-item" href="#" id="jsmediaManagerOpenModal" onclick="openMediaManager('insert'); return false;"><span class="fa fa-image fa-fw"></span> <?php $L->p('Images') ?></a></li>
+					<li><hr class="dropdown-divider"></li>
+					<li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#jsoptionsGeneralModal"><span class="fa fa-cog fa-fw"></span> <?php $L->p('General') ?></a></li>
+					<li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#jsoptionsAdvancedModal"><span class="fa fa-sliders fa-fw"></span> <?php $L->p('Advanced') ?></a></li>
+					<?php if (!empty($site->customFields())) : ?>
+						<li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#jsoptionsCustomModal"><span class="fa fa-list fa-fw"></span> <?php $L->p('Custom') ?></a></li>
+					<?php endif ?>
+					<li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#jsoptionsSeoModal"><span class="fa fa-search fa-fw"></span> <?php $L->p('SEO') ?></a></li>
+				</ul>
+			</div>
+		</div>
+
+		<button id="jsbuttonPreview" type="button" class="btn btn-sm btn-secondary"><span class="fa fa-eye"></span> <span class="btn-label"><?php $L->p('Preview') ?></span></button>
+		<div id="jseditorSave" class="btn-group btn-group-sm">
+			<button id="jsbuttonSave" type="button" class="btn btn-primary" data-save-status="<?php echo $saveStatus ?>"><span id="jsbuttonSaveIcon" class="fa fa-save"></span> <span id="jsbuttonSaveLabel"><?php echo $saveLabel ?></span></button>
+			<button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false" title="<?php echo $otherLabel ?>"><span class="visually-hidden"><?php echo $otherLabel ?></span></button>
+			<ul class="dropdown-menu dropdown-menu-end">
+				<li><a class="dropdown-item" href="#" id="jsbuttonSaveAlt" data-save-status="<?php echo $otherStatus ?>"><?php echo $otherLabel ?></a></li>
+			</ul>
+		</div>
+	</div>
+</div>
 
 <!-- OPTIONS: each group has its own modal, they stay inside the form -->
 <?php echo Bootstrap::modalOpen(array('id' => 'jsoptionsGeneralModal', 'title' => $L->g('General'), 'icon' => 'cog', 'size' => 'modal-lg')) ?>
@@ -428,48 +465,6 @@ foreach ($customFields as $field => $options) {
 
 <!-- Editor -->
 <textarea id="jseditor" class="editable h-100 mb-1"></textarea>
-
-<!-- Save, preview and options, under the editor -->
-<div id="jseditorToolbar" class="mt-2">
-	<div id="jseditorToolbarLeft" class="d-flex align-items-center gap-1">
-		<div class="btn-group btn-group-sm dropup">
-			<button id="jsbuttonSave" type="button" class="btn btn-primary" data-save-status="<?php echo $saveStatus ?>"><span id="jsbuttonSaveIcon" class="fa fa-save"></span> <span id="jsbuttonSaveLabel"><?php echo $saveLabel ?></span></button>
-			<button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false" title="<?php echo $otherLabel ?>"><span class="visually-hidden"><?php echo $otherLabel ?></span></button>
-			<ul class="dropdown-menu">
-				<li><a class="dropdown-item" href="#" id="jsbuttonSaveAlt" data-save-status="<?php echo $otherStatus ?>"><?php echo $otherLabel ?></a></li>
-			</ul>
-		</div>
-		<span id="jsscheduleBadge" class="status-badge status-badge-inline status-scheduled align-self-center d-none"><span class="fa fa-clock-o"></span> <?php $L->p('Scheduled') ?></span>
-		<button id="jsbuttonPreview" type="button" class="btn btn-sm btn-secondary"><span class="fa fa-eye"></span> <?php $L->p('Preview') ?></button>
-	</div>
-
-	<div id="jseditorToolbarRight" class="d-flex align-items-center gap-1" role="group" aria-label="Toolbar right">
-		<button type="button" class="btn btn-light d-none d-lg-inline-block" id="jsfocusMode" aria-pressed="false" title="<?php $L->p('Focus mode') ?> (Ctrl+Shift+Alt+F)"><span class="fa fa-expand"></span><span class="visually-hidden"><?php $L->p('Focus mode') ?></span></button>
-		<button type="button" class="btn btn-light" id="jsmediaManagerOpenModal" onclick="openMediaManager('insert')"><span class="fa fa-image"></span> <?php $L->p('Images') ?></button>
-		<?php Theme::plugins('editorToolbar') ?>
-		<button type="button" class="btn btn-light d-none d-md-inline-block" data-bs-toggle="modal" data-bs-target="#jsoptionsGeneralModal"><span class="fa fa-cog"></span> <?php $L->p('General') ?></button>
-		<button type="button" class="btn btn-light d-none d-md-inline-block" data-bs-toggle="modal" data-bs-target="#jsoptionsAdvancedModal"><span class="fa fa-sliders"></span> <?php $L->p('Advanced') ?></button>
-		<?php if (!empty($site->customFields())) : ?>
-			<button type="button" class="btn btn-light d-none d-md-inline-block" data-bs-toggle="modal" data-bs-target="#jsoptionsCustomModal"><span class="fa fa-list"></span> <?php $L->p('Custom') ?></button>
-		<?php endif ?>
-		<button type="button" class="btn btn-light d-none d-md-inline-block" data-bs-toggle="modal" data-bs-target="#jsoptionsSeoModal"><span class="fa fa-search"></span> <?php $L->p('SEO') ?></button>
-		<!-- On phones the options go inside a hamburger button -->
-		<div class="btn-group btn-group-sm d-md-none dropup" role="group">
-			<button type="button" class="btn btn-light" id="jsoptionsDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-label="<?php $L->p('Options') ?>"><span class="fa fa-bars"></span></button>
-			<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="jsoptionsDropdown">
-				<li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#jsoptionsGeneralModal"><?php $L->p('General') ?></a></li>
-				<li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#jsoptionsAdvancedModal"><?php $L->p('Advanced') ?></a></li>
-				<?php if (!empty($site->customFields())) : ?>
-					<li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#jsoptionsCustomModal"><?php $L->p('Custom') ?></a></li>
-				<?php endif ?>
-				<li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#jsoptionsSeoModal"><?php $L->p('SEO') ?></a></li>
-			</ul>
-		</div>
-	</div>
-</div>
-
-<!-- Words, reading time and autosave status -->
-<div id="jswritingStatus" class="writing-status small text-muted"><span id="jswordCount"></span><span id="jsautosaveStatus"></span></div>
 
 <!-- Custom fields: BOTTOM -->
 <?php

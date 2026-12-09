@@ -1553,19 +1553,30 @@ td.rowURL .fa {
 	opacity: 0.6;
 }
 
-/* Words, reading time and autosave status under the editor */
+/* Status on the left of the top bar: scheduled, autosave, words and reading time */
 .writing-status {
 	display: flex;
-	justify-content: space-between;
-	gap: 1rem;
-	min-height: 1.5em;
-	padding: 0.25rem 0;
+	align-items: center;
+	gap: 0.5rem;
+	flex: 1 1 0;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
 }
 
-/* Focus mode: only the title, the editor and the Save button */
+.writing-status > span:empty {
+	display: none;
+}
+
+#jsautosaveStatus:not(:empty) ~ #jswordCount:not(:empty)::before {
+	content: "·";
+	margin-right: 0.5rem;
+}
+
+/* Focus mode: only the title, the editor, Preview and Save */
 .writing-focus .sidebar,
 .writing-focus #jsurlPreview,
-.writing-focus #jseditorToolbarRight > :not(#jsfocusMode) {
+.writing-focus #jseditorOptions > :not(#jsfocusMode) {
 	display: none !important;
 }
 
@@ -1578,39 +1589,33 @@ td.rowURL .fa {
 	max-width: 780px;
 }
 
-/* Save and Preview on the left, the rest on the right, always in one row */
+/* The status on the left, the options, Preview and Save on the right, in one row */
 #jseditorToolbar {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.25rem;
-}
-
-#jseditorToolbarLeft {
-	order: 1;
-	flex-shrink: 0;
-	white-space: nowrap;
+	gap: 0.5rem;
+	min-height: 2rem;
 }
 
 #jseditorToolbarRight {
-	order: 2;
+	flex-shrink: 0;
 	margin-left: auto;
 }
 
 #jseditorToolbar .alert {
-	order: 3;
 	flex-basis: 100%;
 }
 
 /* The Save button is a split button: hovering either half highlights the
    whole button, it reads as a single control. No lift and no shadow like the
    other primary buttons, only the fill changes */
-#jseditorToolbarLeft .btn-group > .btn-primary {
+#jseditorSave > .btn-primary {
 	box-shadow: none;
 }
 
-#jseditorToolbarLeft .btn-group:hover > .btn-primary,
-#jseditorToolbarLeft .btn-group:has(.dropdown-menu.show) > .btn-primary {
+#jseditorSave:hover > .btn-primary,
+#jseditorSave:has(.dropdown-menu.show) > .btn-primary {
 	transform: none;
 	background-color: var(--primary-blue-dark, #005A9E);
 }
@@ -1634,12 +1639,9 @@ td.rowURL .fa {
 }
 
 @media (max-width: 575.98px) {
-	#jseditorToolbarRight button {
-		font-size: 0px !important;
-	}
-
-	#jseditorToolbarRight button span {
-		font-size: 16px !important;
+	/* Phones: Options and Preview show only their icons */
+	#jseditorToolbar .btn-label {
+		display: none;
 	}
 
 	.contentTools .btn {
