@@ -1542,7 +1542,7 @@ td.rowURL .fa {
 /* Writing column: centered with a readable width on large screens */
 .writing-area {
 	width: 100%;
-	max-width: 960px;
+	max-width: 780px;
 	margin: 0 auto;
 }
 
@@ -1696,10 +1696,6 @@ td.rowURL .fa {
 .writing-focus .sidebar + div {
 	flex: 0 0 100%;
 	max-width: 100%;
-}
-
-.writing-focus .writing-area {
-	max-width: 780px;
 }
 
 /* The status on the left, the options, Preview and Save on the right, in one row */
