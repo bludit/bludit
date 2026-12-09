@@ -1588,18 +1588,6 @@ td.rowURL .fa {
 	color: var(--text-primary) !important;
 }
 
-/* Save as draft or Unpublish: a quiet text button next to the main action */
-#jsbuttonSaveAlt {
-	color: var(--text-secondary);
-	text-decoration: none;
-}
-
-#jsbuttonSaveAlt:hover,
-#jsbuttonSaveAlt:focus-visible {
-	color: var(--text-primary);
-	background: var(--secondary-hover-bg);
-}
-
 /* Settings: a panel on the right with all the options of the content */
 .writing-settings {
 	--bs-offcanvas-width: 380px;
@@ -1719,13 +1707,21 @@ td.rowURL .fa {
 /* The Save button is a split button: hovering either half highlights the
    whole button, it reads as a single control. No lift and no shadow like the
    other primary buttons, only the fill changes */
+/* All the buttons on the right of the top bar have the same height, with or without icon */
+#jseditorToolbarRight {
+	align-items: stretch !important;
+}
+
+/* Same height as the light buttons next to it, they have a 2px border */
 #jsbuttonSave {
 	box-shadow: none;
+	border: 2px solid var(--primary-blue, #0078D4);
 }
 
 #jsbuttonSave:hover {
 	transform: none;
 	background-color: var(--primary-blue-dark, #005A9E);
+	border-color: var(--primary-blue-dark, #005A9E);
 }
 
 /* Every toolbar button stays in place on hover, only its fill changes */

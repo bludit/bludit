@@ -68,7 +68,7 @@ $draftLabel = $L->g('Save as draft');
 		</div>
 
 		<button id="jsbuttonPreview" type="button" class="btn btn-sm btn-secondary"><span class="fa fa-eye"></span> <span class="btn-label"><?php $L->p('Preview') ?></span></button>
-		<button id="jsbuttonSaveAlt" type="button" class="btn btn-sm btn-link" data-save-status="draft"><?php echo $draftLabel ?></button>
+		<button id="jsbuttonSaveAlt" type="button" class="btn btn-sm btn-secondary" data-save-status="draft"><?php echo $draftLabel ?></button>
 		<button id="jsbuttonSave" type="button" class="btn btn-sm btn-primary" data-save-status="publish"><span id="jsbuttonSaveIcon" class="fa fa-save"></span> <span id="jsbuttonSaveLabel"><?php echo $publishLabel ?></span></button>
 	</div>
 </div>
