@@ -1,11 +1,14 @@
 <?php defined('BLUDIT') or die('Bludit CMS.'); ?>
 
+<!-- Focus mode is applied before the page is shown, see html/writing.php -->
+<script>try { if (localStorage.getItem("bluditWritingFocus") === "1") { document.documentElement.classList.add("writing-focus"); } } catch (error) {}</script>
+
 <?php
 
 // FORM START
 echo Bootstrap::formOpen(array(
 	'id' => 'jsform',
-	'class' => 'd-flex flex-column h-100'
+	'class' => 'writing-area d-flex flex-column h-100'
 ));
 
 // Token CSRF
@@ -69,6 +72,7 @@ $otherLabel = ($saveStatus == 'draft' ? $L->g('Publish') : $L->g('Save as draft'
 	</div>
 
 	<div id="jseditorToolbarRight" class="d-flex align-items-center gap-1" role="group" aria-label="Toolbar right">
+		<button type="button" class="btn btn-light d-none d-lg-inline-block" id="jsfocusMode" aria-pressed="false" title="<?php $L->p('Focus mode') ?> (Ctrl+Shift+Alt+F)"><span class="fa fa-expand"></span><span class="visually-hidden"><?php $L->p('Focus mode') ?></span></button>
 		<button type="button" class="btn btn-light" id="jsmediaManagerOpenModal" onclick="openMediaManager('insert')"><span class="fa fa-image"></span> <?php $L->p('Images') ?></button>
 		<?php Theme::plugins('editorToolbar') ?>
 		<button type="button" class="btn btn-light d-none d-md-inline-block" data-bs-toggle="modal" data-bs-target="#jsoptionsGeneralModal"><span class="fa fa-cog"></span> <?php $L->p('General') ?></button>
@@ -475,6 +479,9 @@ foreach ($customFields as $field => $options) {
 <!-- Editor -->
 <textarea id="jseditor" class="editable h-100" style=""><?php echo $page->contentRaw(true) ?></textarea>
 
+<!-- Words, reading time and autosave status -->
+<div id="jswritingStatus" class="writing-status small text-muted"><span id="jswordCount"></span><span id="jsautosaveStatus"></span></div>
+
 <!-- Custom fields: BOTTOM -->
 <?php
 $customFields = $site->customFields();
@@ -535,6 +542,7 @@ foreach ($customFields as $field => $options) {
 
 <!-- Modal for Media Manager -->
 <?php include(PATH_ADMIN_THEMES . 'booty/html/media.php'); ?>
+<?php include(PATH_ADMIN_THEMES . 'booty/html/writing.php'); ?>
 
 <script>
 	$(document).ready(function() {
@@ -618,7 +626,7 @@ foreach ($customFields as $field => $options) {
 				currentContent = content;
 				bluditAjax.saveAsDraft(uuid, title, content).then(function(data) {
 					if (data.status == 0) {
-						showAlert("<?php $L->p('Autosave') ?>");
+						bluditAutosaved();
 					}
 				});
 			}

@@ -1530,6 +1530,54 @@ td.rowURL .fa {
 	border: 1px solid var(--border-input);
 }
 
+/* Writing column: centered with a readable width on large screens */
+.writing-area {
+	width: 100%;
+	max-width: 960px;
+	margin: 0 auto;
+}
+
+/* The title reads as the heading of the document, not as a form field */
+.writing-area #jstitle {
+	padding: 0.25rem 0;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	font-size: 1.85rem;
+	font-weight: var(--font-weight-semibold, 600);
+	color: var(--text-primary);
+}
+
+.writing-area #jstitle::placeholder {
+	color: var(--text-muted);
+	opacity: 0.6;
+}
+
+/* Words, reading time and autosave status under the editor */
+.writing-status {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	min-height: 1.5em;
+	padding: 0.25rem 0;
+}
+
+/* Focus mode: only the title, the editor and the Save button */
+.writing-focus .sidebar,
+.writing-focus #jsurlPreview,
+.writing-focus #jseditorToolbarRight > :not(#jsfocusMode) {
+	display: none !important;
+}
+
+.writing-focus .sidebar + div {
+	flex: 0 0 100%;
+	max-width: 100%;
+}
+
+.writing-focus .writing-area {
+	max-width: 780px;
+}
+
 /* Save and Preview on the left, the rest on the right, always in one row */
 #jseditorToolbar {
 	display: flex;
