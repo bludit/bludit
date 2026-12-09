@@ -45,11 +45,10 @@ echo Bootstrap::formInputHidden(array(
 
 <!-- TOOLBAR -->
 <?php
-// The Save button saves the content with its current status, the dropdown offers the other one
+// Two buttons: Publish and Save as draft. Ctrl+S saves with the default status of the site
 $saveStatus = ($site->defaultContentStatus() == 'draft' ? 'draft' : 'publish');
-$saveLabel = ($saveStatus == 'draft' ? $L->g('Save as draft') : $L->g('Publish'));
-$otherStatus = ($saveStatus == 'draft' ? 'publish' : 'draft');
-$otherLabel = ($saveStatus == 'draft' ? $L->g('Publish') : $L->g('Save as draft'));
+$publishLabel = $L->g('Publish');
+$draftLabel = $L->g('Save as draft');
 ?>
 <!-- Top bar: the status on the left, the options, preview and save on the right -->
 <div id="jseditorToolbar" class="mb-2">
@@ -57,41 +56,33 @@ $otherLabel = ($saveStatus == 'draft' ? $L->g('Publish') : $L->g('Save as draft'
 		<span id="jsscheduleBadge" class="status-badge status-badge-inline status-scheduled d-none"><span class="fa fa-clock-o"></span> <?php $L->p('Scheduled') ?></span>
 		<span id="jsautosaveStatus"><?php $L->p('Not saved yet') ?></span>
 		<span id="jswordCount"></span>
-		<a id="jsurlPreview" href="#" class="text-muted text-decoration-none" data-bs-toggle="modal" data-bs-target="#jsoptionsSeoModal" title="<?php $L->p('SEO') ?>"><span id="jsurlPreviewText"></span><span id="jsurlPreviewSlug"></span></a>
+		<a id="jsurlPreview" href="#jsoptionsSeo" class="text-muted text-decoration-none" data-settings-section="jsoptionsSeo" title="<?php $L->p('SEO') ?>"><span id="jsurlPreviewText"></span><span id="jsurlPreviewSlug"></span></a>
 	</div>
 
 	<div id="jseditorToolbarRight" class="d-flex align-items-center gap-1" role="group" aria-label="<?php $L->p('Options') ?>">
 		<div id="jseditorOptions" class="d-flex align-items-center gap-1">
 			<button type="button" class="btn btn-light d-none d-lg-inline-block" id="jsfocusMode" aria-pressed="false" title="<?php $L->p('Focus mode') ?> (Ctrl+Shift+Alt+F)"><span class="fa fa-expand"></span><span class="visually-hidden"><?php $L->p('Focus mode') ?></span></button>
+			<button type="button" class="btn btn-light" id="jsmediaManagerOpenModal" onclick="openMediaManager('insert')" title="<?php $L->p('Images') ?>"><span class="fa fa-image"></span><span class="visually-hidden"><?php $L->p('Images') ?></span></button>
 			<?php Theme::plugins('editorToolbar') ?>
-			<div class="btn-group btn-group-sm">
-				<button type="button" class="btn btn-light dropdown-toggle" id="jsoptionsDropdown" data-bs-toggle="dropdown" aria-expanded="false"><span class="fa fa-sliders"></span> <span class="btn-label"><?php $L->p('Options') ?></span></button>
-				<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="jsoptionsDropdown">
-					<li><a class="dropdown-item" href="#" id="jsmediaManagerOpenModal" onclick="openMediaManager('insert'); return false;"><span class="fa fa-image fa-fw"></span> <?php $L->p('Images') ?></a></li>
-					<li><hr class="dropdown-divider"></li>
-					<li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#jsoptionsGeneralModal"><span class="fa fa-cog fa-fw"></span> <?php $L->p('General') ?></a></li>
-					<li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#jsoptionsAdvancedModal"><span class="fa fa-sliders fa-fw"></span> <?php $L->p('Advanced') ?></a></li>
-					<?php if (!empty($site->customFields())) : ?>
-						<li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#jsoptionsCustomModal"><span class="fa fa-list fa-fw"></span> <?php $L->p('Custom') ?></a></li>
-					<?php endif ?>
-					<li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#jsoptionsSeoModal"><span class="fa fa-search fa-fw"></span> <?php $L->p('SEO') ?></a></li>
-				</ul>
-			</div>
+			<button type="button" class="btn btn-light" id="jssettingsToggle" data-bs-toggle="offcanvas" data-bs-target="#jssettingsPanel" aria-controls="jssettingsPanel" aria-expanded="false" title="<?php $L->p('Settings') ?>"><span class="fa fa-cog"></span><span class="visually-hidden"><?php $L->p('Settings') ?></span></button>
 		</div>
 
 		<button id="jsbuttonPreview" type="button" class="btn btn-sm btn-secondary"><span class="fa fa-eye"></span> <span class="btn-label"><?php $L->p('Preview') ?></span></button>
-		<div id="jseditorSave" class="btn-group btn-group-sm">
-			<button id="jsbuttonSave" type="button" class="btn btn-primary" data-save-status="<?php echo $saveStatus ?>"><span id="jsbuttonSaveIcon" class="fa fa-save"></span> <span id="jsbuttonSaveLabel"><?php echo $saveLabel ?></span></button>
-			<button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false" title="<?php echo $otherLabel ?>"><span class="visually-hidden"><?php echo $otherLabel ?></span></button>
-			<ul class="dropdown-menu dropdown-menu-end">
-				<li><a class="dropdown-item" href="#" id="jsbuttonSaveAlt" data-save-status="<?php echo $otherStatus ?>"><?php echo $otherLabel ?></a></li>
-			</ul>
-		</div>
+		<button id="jsbuttonSaveAlt" type="button" class="btn btn-sm btn-link" data-save-status="draft"><?php echo $draftLabel ?></button>
+		<button id="jsbuttonSave" type="button" class="btn btn-sm btn-primary" data-save-status="publish"><span id="jsbuttonSaveIcon" class="fa fa-save"></span> <span id="jsbuttonSaveLabel"><?php echo $publishLabel ?></span></button>
 	</div>
 </div>
 
-<!-- OPTIONS: each group has its own modal, they stay inside the form -->
-<?php echo Bootstrap::modalOpen(array('id' => 'jsoptionsGeneralModal', 'title' => $L->g('General'), 'icon' => 'cog', 'size' => 'modal-lg')) ?>
+<!-- SETTINGS: one side panel with all the options, it stays inside the form.
+     Without backdrop the page keeps working, the writer can type with the panel open -->
+<div id="jssettingsPanel" class="offcanvas offcanvas-end writing-settings" data-bs-scroll="true" data-bs-backdrop="false" tabindex="-1" aria-labelledby="jssettingsPanelTitle">
+<div class="offcanvas-header">
+	<h5 id="jssettingsPanelTitle" class="offcanvas-title"><?php $L->p('Settings') ?></h5>
+	<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="<?php $L->p('Close') ?>"></button>
+</div>
+<div class="offcanvas-body">
+<section id="jsoptionsGeneral" class="settings-section">
+<h6 class="settings-section-title"><span class="fa fa-cog fa-fw"></span> <?php $L->p('General') ?></h6>
 			<div class="row">
 			<div class="col-md-7">
 			<?php
@@ -127,7 +118,7 @@ $otherLabel = ($saveStatus == 'draft' ? $L->g('Publish') : $L->g('Save as draft'
 						theme: "bootstrap-5",
 						width: "100%",
 						placeholder: "",
-						dropdownParent: $("#jsoptionsGeneralModal")
+						dropdownParent: $("#jssettingsPanel")
 					}).on("change", function() {
 						$("#jstags").val(($(this).val() || []).join(","));
 					});
@@ -169,9 +160,6 @@ $otherLabel = ($saveStatus == 'draft' ? $L->g('Publish') : $L->g('Save as draft'
 			</div>
 			<script>
 				$(document).ready(function() {
-					// The media manager is another modal: swap them and come back when it closes
-					var generalModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('jsoptionsGeneralModal'));
-					var backToGeneral = false;
 					var coverImageBox = $("#jscoverImageBox");
 					var coverImageDefault = HTML_PATH_CORE_IMG + 'default.svg';
 
@@ -191,23 +179,14 @@ $otherLabel = ($saveStatus == 'draft' ? $L->g('Publish') : $L->g('Save as draft'
 							$("#jscoverImagePreview").attr('src', coverImageDefault);
 							return;
 						}
-						backToGeneral = true;
-						// Open the media manager once the general modal is hidden, otherwise
-						// Bootstrap removes the modal-open class from the body after it opens
-						document.getElementById('jsoptionsGeneralModal').addEventListener('hidden.bs.modal', function() { openMediaManager('cover'); }, { once: true });
-						generalModal.hide();
-					});
-					document.getElementById('jsmediaManagerModal').addEventListener('hidden.bs.modal', function() {
-						if (backToGeneral) {
-							backToGeneral = false;
-							generalModal.show();
-						}
+						openMediaManager('cover');
 					});
 				});
 			</script>
-<?php echo Bootstrap::modalClose() ?>
+</section>
 
-<?php echo Bootstrap::modalOpen(array('id' => 'jsoptionsAdvancedModal', 'title' => $L->g('Advanced'), 'icon' => 'sliders', 'size' => 'modal-lg')) ?>
+<section id="jsoptionsAdvanced" class="settings-section">
+<h6 class="settings-section-title"><span class="fa fa-sliders fa-fw"></span> <?php $L->p('Advanced') ?></h6>
 			<?php
 			// Type
 			echo Bootstrap::formSelectBlock(array(
@@ -247,7 +226,7 @@ $otherLabel = ($saveStatus == 'draft' ? $L->g('Publish') : $L->g('Save as draft'
 					var parent = $("#jsparent").select2({
 						placeholder: "",
 						allowClear: true,
-						dropdownParent: $("#jsoptionsAdvancedModal"),
+						dropdownParent: $("#jssettingsPanel"),
 						theme: "bootstrap-5",
 						minimumInputLength: 2,
 						ajax: {
@@ -331,10 +310,11 @@ $otherLabel = ($saveStatus == 'draft' ? $L->g('Publish') : $L->g('Save as draft'
 
 				});
 			</script>
-<?php echo Bootstrap::modalClose() ?>
+</section>
 
 <?php if (!empty($site->customFields())) : ?>
-<?php echo Bootstrap::modalOpen(array('id' => 'jsoptionsCustomModal', 'title' => $L->g('Custom'), 'icon' => 'list', 'size' => 'modal-lg')) ?>
+<section id="jsoptionsCustom" class="settings-section<?php echo empty($site->customFields()) ? ' d-none' : '' ?>">
+<?php if (!empty($site->customFields())) : ?><h6 class="settings-section-title"><span class="fa fa-list fa-fw"></span> <?php $L->p('Custom') ?></h6><?php endif ?>
 				<?php
 				$customFields = $site->customFields();
 				foreach ($customFields as $field => $options) {
@@ -359,10 +339,11 @@ $otherLabel = ($saveStatus == 'draft' ? $L->g('Publish') : $L->g('Save as draft'
 					}
 				}
 				?>
-<?php echo Bootstrap::modalClose() ?>
+</section>
 <?php endif ?>
 
-<?php echo Bootstrap::modalOpen(array('id' => 'jsoptionsSeoModal', 'title' => $L->g('SEO'), 'icon' => 'search', 'size' => 'modal-lg')) ?>
+<section id="jsoptionsSeo" class="settings-section">
+<h6 class="settings-section-title"><span class="fa fa-search fa-fw"></span> <?php $L->p('SEO') ?></h6>
 			<?php
 			// Friendly URL
 			echo Bootstrap::formInputTextBlock(array(
@@ -420,7 +401,9 @@ $otherLabel = ($saveStatus == 'draft' ? $L->g('Publish') : $L->g('Save as draft'
 				'tip' => $L->g('This tells search engines not to save a cached copy of this page.')
 			));
 			?>
-<?php echo Bootstrap::modalClose() ?>
+</section>
+</div>
+</div>
 
 <!-- Custom fields: TOP -->
 <?php
@@ -562,8 +545,7 @@ foreach ($customFields as $field => $options) {
 			saveWithStatus($(this).data("save-status"));
 		});
 
-		$("#jsbuttonSaveAlt").on("click", function(e) {
-			e.preventDefault();
+		$("#jsbuttonSaveAlt").on("click", function() {
 			saveWithStatus($(this).data("save-status"));
 		});
 
@@ -593,22 +575,18 @@ foreach ($customFields as $field => $options) {
 			var isSaveKey = (e.code == "KeyS") || (String(e.key).toLowerCase() == "s");
 			if (!e.repeat && !e.shiftKey && (e.ctrlKey || e.metaKey) && !e.altKey && isSaveKey) {
 				e.preventDefault();
-				$("#jsbuttonSave").trigger("click");
+				$('[data-save-status="<?php echo $saveStatus ?>"]').first().trigger("click");
 			}
 		});
 
 		// The content is scheduled when the type is published and the date is
 		// in the future, show it on the Save button before saving
-		var defaultSaveLabel = <?php echo json_encode($saveLabel); ?>;
-		var saveStatusType = <?php echo json_encode($saveStatus); ?>;
+		var defaultSaveLabel = <?php echo json_encode($publishLabel); ?>;
 
 		function updateScheduleState() {
-			var scheduled = false;
-			if (saveStatusType == "publish") {
-				var type = $("#jstypeSelector option:selected").val();
-				var timestamp = Date.parse($("#jsdate").val().replace(" ", "T"));
-				scheduled = (type == "published") && !isNaN(timestamp) && timestamp > Date.now();
-			}
+			var type = $("#jstypeSelector option:selected").val();
+			var timestamp = Date.parse($("#jsdate").val().replace(" ", "T"));
+			var scheduled = (type == "published") && !isNaN(timestamp) && timestamp > Date.now();
 
 			$("#jsbuttonSaveLabel").text(scheduled ? <?php echo json_encode($L->g('Schedule')); ?> : defaultSaveLabel);
 			$("#jsbuttonSaveIcon").toggleClass("fa-clock-o", scheduled).toggleClass("fa-save", !scheduled);

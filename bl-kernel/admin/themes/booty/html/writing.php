@@ -5,9 +5,33 @@
 	// word count, reading time and the autosave status under the editor
 	$(document).ready(function() {
 
+		// Settings panel: on large screens the writing column makes room for it
+		var settingsPanel = document.getElementById("jssettingsPanel");
+		if (settingsPanel) {
+			settingsPanel.addEventListener("show.bs.offcanvas", function() {
+				document.documentElement.classList.add("settings-open");
+				$("#jssettingsToggle").attr("aria-expanded", "true");
+			});
+			settingsPanel.addEventListener("hide.bs.offcanvas", function() {
+				document.documentElement.classList.remove("settings-open");
+				$("#jssettingsToggle").attr("aria-expanded", "false");
+			});
+
+			// Links to a section, like the URL in the top bar, open the panel on that section
+			$("[data-settings-section]").on("click", function(e) {
+				e.preventDefault();
+				var section = document.getElementById($(this).data("settings-section"));
+				bootstrap.Offcanvas.getOrCreateInstance(settingsPanel).show();
+				settingsPanel.querySelector(".offcanvas-body").scrollTop = section.offsetTop - 8;
+			});
+		}
+
 		// Focus mode: hides the sidebar and the options, the preference is kept in the browser
 		function setFocusMode(enabled) {
 			document.documentElement.classList.toggle("writing-focus", enabled);
+			if (enabled && settingsPanel) {
+				bootstrap.Offcanvas.getOrCreateInstance(settingsPanel).hide();
+			}
 			$("#jsfocusMode").attr("aria-pressed", enabled ? "true" : "false")
 				.find(".fa").toggleClass("fa-compress", enabled).toggleClass("fa-expand", !enabled);
 			try {

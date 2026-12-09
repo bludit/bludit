@@ -1588,6 +1588,88 @@ td.rowURL .fa {
 	color: var(--text-primary) !important;
 }
 
+/* Save as draft or Unpublish: a quiet text button next to the main action */
+#jsbuttonSaveAlt {
+	color: var(--text-secondary);
+	text-decoration: none;
+}
+
+#jsbuttonSaveAlt:hover,
+#jsbuttonSaveAlt:focus-visible {
+	color: var(--text-primary);
+	background: var(--secondary-hover-bg);
+}
+
+/* Settings: a panel on the right with all the options of the content */
+.writing-settings {
+	--bs-offcanvas-width: 380px;
+	background: var(--bg-card);
+	border-left: 1px solid var(--border-color) !important;
+	color: var(--text-primary);
+}
+
+.writing-settings .offcanvas-header {
+	padding: 0.75rem 1rem;
+	border-bottom: 1px solid var(--border-color);
+}
+
+.writing-settings .offcanvas-title {
+	font-size: 1rem;
+	font-weight: var(--font-weight-semibold, 600);
+}
+
+.writing-settings .offcanvas-body {
+	position: relative;
+	padding: 0 1rem 1rem;
+}
+
+.settings-section {
+	padding: 1rem 0;
+	border-bottom: 1px solid var(--border-color);
+}
+
+.settings-section:last-child {
+	border-bottom: none;
+}
+
+.settings-section-title {
+	margin-bottom: 0.75rem;
+	font-size: 0.75rem;
+	font-weight: var(--font-weight-semibold, 600);
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--text-muted);
+}
+
+/* Inside the panel the field labels are plain, the section titles are the headings */
+.writing-settings label:not(.form-check-label) {
+	margin-top: 0.75rem !important;
+	margin-bottom: 0.25rem !important;
+	padding-bottom: 0 !important;
+	border-bottom: none !important;
+	font-size: 0.875rem;
+	font-weight: var(--font-weight-semibold, 600);
+	text-transform: none !important;
+}
+
+.writing-settings .settings-section-title + * label:not(.form-check-label),
+.writing-settings .settings-section-title + .row .col-12:first-child label {
+	margin-top: 0 !important;
+}
+
+/* The panel is narrow, the columns of the options go one under the other */
+.writing-settings .row > [class*="col-"] {
+	flex: 0 0 100%;
+	max-width: 100%;
+}
+
+/* On large screens the writing column makes room for the panel instead of going under it */
+@media (min-width: 992px) {
+	.settings-open .sidebar + div {
+		padding-right: 380px;
+	}
+}
+
 /* Example of the URL before the content has a title */
 .writing-url-example {
 	opacity: 0.5;
@@ -1637,12 +1719,11 @@ td.rowURL .fa {
 /* The Save button is a split button: hovering either half highlights the
    whole button, it reads as a single control. No lift and no shadow like the
    other primary buttons, only the fill changes */
-#jseditorSave > .btn-primary {
+#jsbuttonSave {
 	box-shadow: none;
 }
 
-#jseditorSave:hover > .btn-primary,
-#jseditorSave:has(.dropdown-menu.show) > .btn-primary {
+#jsbuttonSave:hover {
 	transform: none;
 	background-color: var(--primary-blue-dark, #005A9E);
 }
