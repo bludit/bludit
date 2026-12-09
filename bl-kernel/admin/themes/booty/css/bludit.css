@@ -20,6 +20,10 @@
 	--primary-blue-darker: #004578;
 	--primary-gradient: #0078D4;
 
+	/* Solid buttons, white text on the blue */
+	--button-primary-bg: #0078D4;
+	--button-primary-hover-bg: #005A9E;
+
 	/* UI colors */
 	--bg-main: #F8FAFC;
 	--bg-sidebar: #F1F5F9;
@@ -85,6 +89,11 @@
 	--primary-blue-dark: #70B8FF;
 	--primary-blue-darker: #9ACBFF;
 	--primary-gradient: #3B9EFF;
+
+	/* The bright blue is for links and icons, solid buttons keep a deeper blue
+	   so the white text is readable and the button does not glow on the dark background */
+	--button-primary-bg: #0078D4;
+	--button-primary-hover-bg: #1A88DD;
 
 	--bg-main: #0F172A;
 	--bg-sidebar: #0B1220;
@@ -1715,13 +1724,13 @@ td.rowURL .fa {
 /* Same height as the light buttons next to it, they have a 2px border */
 #jsbuttonSave {
 	box-shadow: none;
-	border: 2px solid var(--primary-blue, #0078D4);
+	border: 2px solid var(--button-primary-bg, #0078D4);
 }
 
 #jsbuttonSave:hover {
 	transform: none;
-	background-color: var(--primary-blue-dark, #005A9E);
-	border-color: var(--primary-blue-dark, #005A9E);
+	background-color: var(--button-primary-hover-bg, #005A9E);
+	border-color: var(--button-primary-hover-bg, #005A9E);
 }
 
 /* Every toolbar button stays in place on hover, only its fill changes */
