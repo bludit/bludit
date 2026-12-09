@@ -1679,10 +1679,10 @@ td.rowURL .fa {
 	opacity: 0.5;
 }
 
-/* Focus mode: only the title, the editor, Preview and Save */
+/* Focus mode: only the title, the editor, Images, Preview and Save */
 .writing-focus .sidebar,
 .writing-focus #jsurlPreview,
-.writing-focus #jseditorOptions > :not(#jsfocusMode) {
+.writing-focus #jseditorOptions > :not(#jsfocusMode):not(#jsmediaManagerOpenModal) {
 	display: none !important;
 }
 
