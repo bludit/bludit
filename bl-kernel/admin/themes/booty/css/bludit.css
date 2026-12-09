@@ -1660,10 +1660,11 @@ td.rowURL .fa {
 	max-width: 100%;
 }
 
-/* On large screens the writing column makes room for the panel instead of going under it */
+/* On large screens the writing column makes room for the panel instead of going under it,
+   with the same gap to the panel as the sidebar items have to the left edge */
 @media (min-width: 992px) {
 	.settings-open .sidebar + div {
-		padding-right: 380px;
+		padding-right: calc(380px + 1rem);
 	}
 }
 
