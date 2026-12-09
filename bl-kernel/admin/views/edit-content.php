@@ -63,6 +63,7 @@ $otherLabel = ($saveStatus == 'draft' ? $L->g('Publish') : $L->g('Save as draft'
 		<span id="jsscheduleBadge" class="status-badge status-badge-inline status-scheduled d-none"><span class="fa fa-clock-o"></span> <?php $L->p('Scheduled') ?></span>
 		<span id="jsautosaveStatus"></span>
 		<span id="jswordCount"></span>
+		<a id="jsurlPreview" href="#" class="text-muted text-decoration-none d-none" data-bs-toggle="modal" data-bs-target="#jsoptionsSeoModal" title="<?php $L->p('SEO') ?>"><span id="jsurlPreviewText"></span></a>
 	</div>
 
 	<div id="jseditorToolbarRight" class="d-flex align-items-center gap-1" role="group" aria-label="<?php $L->p('Options') ?>">
@@ -468,11 +469,6 @@ foreach ($customFields as $field => $options) {
 <!-- Title -->
 <div class="form-group mb-1">
 	<input id="jstitle" name="title" type="text" dir="auto" class="form-control form-control-lg rounded-0" value="<?php echo $page->title() ?>" placeholder="<?php $L->p('Enter title') ?>">
-</div>
-
-<!-- URL of the content, click to change it -->
-<div id="jsurlPreview" class="mb-1 d-none">
-	<a href="#" class="small text-muted text-decoration-none" data-bs-toggle="modal" data-bs-target="#jsoptionsSeoModal"><span class="fa fa-link"></span> <span id="jsurlPreviewText"></span></a>
 </div>
 
 <!-- Editor -->

@@ -1573,6 +1573,27 @@ td.rowURL .fa {
 	margin-right: 0.5rem;
 }
 
+/* The URL of the content after the words, it is cut with an ellipsis when it is long */
+.writing-status > span {
+	flex-shrink: 0;
+}
+
+#jsurlPreview {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#jsurlPreview:hover {
+	color: var(--text-primary) !important;
+}
+
+.writing-status > span:not(:empty):not(.d-none) ~ #jsurlPreview::before {
+	content: "|";
+	margin-right: 0.5rem;
+	opacity: 0.5;
+}
+
 /* Focus mode: only the title, the editor, Preview and Save */
 .writing-focus .sidebar,
 .writing-focus #jsurlPreview,
