@@ -1629,12 +1629,22 @@ td.rowURL .fa {
 	border-bottom: none;
 }
 
+.settings-section {
+	padding: 1.25rem 0;
+}
+
+/* Section titles are the headings of the panel, the field labels go one step below */
 .settings-section-title {
-	margin-bottom: 0.75rem;
-	font-size: 0.75rem;
-	font-weight: var(--font-weight-semibold, 600);
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 0.25rem;
+	font-size: 1rem;
+	font-weight: var(--font-weight-semibold, 650);
+	color: var(--text-primary);
+}
+
+.settings-section-title .fa {
 	color: var(--text-muted);
 }
 
@@ -1645,13 +1655,9 @@ td.rowURL .fa {
 	padding-bottom: 0 !important;
 	border-bottom: none !important;
 	font-size: 0.875rem;
-	font-weight: var(--font-weight-semibold, 600);
+	font-weight: var(--font-weight-medium, 550);
+	color: var(--text-secondary);
 	text-transform: none !important;
-}
-
-.writing-settings .settings-section-title + * label:not(.form-check-label),
-.writing-settings .settings-section-title + .row .col-12:first-child label {
-	margin-top: 0 !important;
 }
 
 /* The panel is narrow, the columns of the options go one under the other */
