@@ -55,9 +55,9 @@ $otherLabel = ($saveStatus == 'draft' ? $L->g('Publish') : $L->g('Save as draft'
 <div id="jseditorToolbar" class="mb-2">
 	<div id="jswritingStatus" class="writing-status small text-muted">
 		<span id="jsscheduleBadge" class="status-badge status-badge-inline status-scheduled d-none"><span class="fa fa-clock-o"></span> <?php $L->p('Scheduled') ?></span>
-		<span id="jsautosaveStatus"></span>
+		<span id="jsautosaveStatus"><?php $L->p('Not saved yet') ?></span>
 		<span id="jswordCount"></span>
-		<a id="jsurlPreview" href="#" class="text-muted text-decoration-none d-none" data-bs-toggle="modal" data-bs-target="#jsoptionsSeoModal" title="<?php $L->p('SEO') ?>"><span id="jsurlPreviewText"></span></a>
+		<a id="jsurlPreview" href="#" class="text-muted text-decoration-none" data-bs-toggle="modal" data-bs-target="#jsoptionsSeoModal" title="<?php $L->p('SEO') ?>"><span id="jsurlPreviewText"></span><span id="jsurlPreviewSlug"></span></a>
 	</div>
 
 	<div id="jseditorToolbarRight" class="d-flex align-items-center gap-1" role="group" aria-label="<?php $L->p('Options') ?>">
@@ -522,12 +522,13 @@ foreach ($customFields as $field => $options) {
 			};
 		}
 
-		// URL under the title, built from the parent and the friendly URL
+		// URL of the content in the top bar, built from the parent and the friendly URL.
+		// Without a friendly URL yet, an example in grey shows where the title goes
 		window.updateUrlPreview = function() {
 			var slug = $("#jsslug").val();
 			var parent = $("#jsparent").val();
-			$("#jsurlPreviewText").text(<?php echo json_encode(DOMAIN_PAGES) ?> + (parent ? parent + "/" : "") + slug);
-			$("#jsurlPreview").toggleClass("d-none", !slug);
+			$("#jsurlPreviewText").text(<?php echo json_encode(DOMAIN_PAGES) ?> + (parent ? parent + "/" : ""));
+			$("#jsurlPreviewSlug").text(slug || <?php echo json_encode($L->g('your-title')) ?>).toggleClass("writing-url-example", !slug);
 		};
 		$("#jsslug").on("input", updateUrlPreview);
 		$("#jsparent").on("change", updateUrlPreview);

@@ -1588,6 +1588,12 @@ td.rowURL .fa {
 	color: var(--text-primary) !important;
 }
 
+/* Example of the URL before the content has a title */
+.writing-url-example {
+	opacity: 0.5;
+	font-style: italic;
+}
+
 .writing-status > span:not(:empty):not(.d-none) ~ #jsurlPreview::before {
 	content: "|";
 	margin-right: 0.5rem;

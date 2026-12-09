@@ -521,5 +521,9 @@
     "word": "word",
     "words": "words",
     "min-read": "min read",
-    "draft-autosaved-at": "Draft autosaved at"
+    "draft-autosaved-at": "Draft autosaved at",
+    "not-saved-yet": "Not saved yet",
+    "saved-at": "Saved at",
+    "saved-on": "Saved on",
+    "your-title": "your-title"
 }
