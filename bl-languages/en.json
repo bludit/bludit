@@ -516,5 +516,15 @@
     "visits-last-7-days": "Visits, last 7 days",
     "today": "Today",
     "search-content-placeholder": "Search pages by title, URL or tag",
-    "page-with-children-cannot-be-deleted": "This page has child pages. Delete or move them first."
+    "page-with-children-cannot-be-deleted": "This page has child pages. Delete or move them first.",
+    "focus-mode": "Focus mode",
+    "word": "word",
+    "words": "words",
+    "min-read": "min read",
+    "draft-autosaved-at": "Draft autosaved at",
+    "not-saved-yet": "Not saved yet",
+    "saved-at": "Saved at",
+    "saved-on": "Saved on",
+    "your-title": "your-title",
+    "unpublish": "Unpublish"
 }

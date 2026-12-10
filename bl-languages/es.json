@@ -428,5 +428,15 @@
     "no-tags": "No hay etiquetas",
     "navigation": "Navegación",
     "thumbnail-generation": "Generación de miniaturas",
-    "enable-disable-automatic-thumbnail-generation-on-image-upload": "Activar o desactivar la generación automática de miniaturas al subir imágenes."
+    "enable-disable-automatic-thumbnail-generation-on-image-upload": "Activar o desactivar la generación automática de miniaturas al subir imágenes.",
+    "focus-mode": "Modo concentración",
+    "word": "palabra",
+    "words": "palabras",
+    "min-read": "min de lectura",
+    "draft-autosaved-at": "Borrador guardado a las",
+    "not-saved-yet": "Sin guardar todavía",
+    "saved-at": "Guardado a las",
+    "saved-on": "Guardado el",
+    "your-title": "tu-titulo",
+    "unpublish": "Despublicar"
 }

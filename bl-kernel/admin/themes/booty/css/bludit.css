@@ -20,6 +20,10 @@
 	--primary-blue-darker: #004578;
 	--primary-gradient: #0078D4;
 
+	/* Solid buttons, white text on the blue */
+	--button-primary-bg: #0078D4;
+	--button-primary-hover-bg: #005A9E;
+
 	/* UI colors */
 	--bg-main: #F8FAFC;
 	--bg-sidebar: #F1F5F9;
@@ -85,6 +89,11 @@
 	--primary-blue-dark: #70B8FF;
 	--primary-blue-darker: #9ACBFF;
 	--primary-gradient: #3B9EFF;
+
+	/* The bright blue is for links and icons, solid buttons keep a deeper blue
+	   so the white text is readable and the button does not glow on the dark background */
+	--button-primary-bg: #0078D4;
+	--button-primary-hover-bg: #1A88DD;
 
 	--bg-main: #0F172A;
 	--bg-sidebar: #0B1220;
@@ -1530,41 +1539,203 @@ td.rowURL .fa {
 	border: 1px solid var(--border-input);
 }
 
-/* Save and Preview on the left, the rest on the right, always in one row */
+/* Writing column: centered with a readable width on large screens */
+.writing-area {
+	width: 100%;
+	max-width: 780px;
+	margin: 0 auto;
+}
+
+/* The title reads as the heading of the document, not as a form field */
+.writing-area #jstitle {
+	padding: 0.25rem 0;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	font-size: 1.85rem;
+	font-weight: var(--font-weight-semibold, 600);
+	color: var(--text-primary);
+}
+
+.writing-area #jstitle::placeholder {
+	color: var(--text-muted);
+	opacity: 0.6;
+}
+
+/* Status on the left of the top bar: scheduled, autosave, words and reading time */
+.writing-status {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex: 1 1 0;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+.writing-status > span:empty {
+	display: none;
+}
+
+#jsautosaveStatus:not(:empty) ~ #jswordCount:not(:empty)::before {
+	content: "·";
+	margin-right: 0.5rem;
+}
+
+/* The URL of the content after the words, it is cut with an ellipsis when it is long */
+.writing-status > span {
+	flex-shrink: 0;
+}
+
+#jsurlPreview {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#jsurlPreview:hover {
+	color: var(--text-primary) !important;
+}
+
+/* Settings: a panel on the right with all the options of the content */
+.writing-settings {
+	--bs-offcanvas-width: 380px;
+	background: var(--bg-card);
+	border-left: 1px solid var(--border-color) !important;
+	color: var(--text-primary);
+}
+
+.writing-settings .offcanvas-header {
+	padding: 0.75rem 1rem;
+	border-bottom: 1px solid var(--border-color);
+}
+
+.writing-settings .offcanvas-title {
+	font-size: 1rem;
+	font-weight: var(--font-weight-semibold, 600);
+}
+
+.writing-settings .offcanvas-body {
+	position: relative;
+	padding: 0 1rem 1rem;
+}
+
+.settings-section {
+	padding: 1rem 0;
+	border-bottom: 1px solid var(--border-color);
+}
+
+.settings-section:last-child {
+	border-bottom: none;
+}
+
+.settings-section {
+	padding: 1.25rem 0;
+}
+
+/* Section titles are the headings of the panel, the field labels go one step below */
+.settings-section-title {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 0.25rem;
+	font-size: 1rem;
+	font-weight: var(--font-weight-semibold, 650);
+	color: var(--text-primary);
+}
+
+.settings-section-title .fa {
+	color: var(--text-muted);
+}
+
+/* Inside the panel the field labels are plain, the section titles are the headings */
+.writing-settings label:not(.form-check-label) {
+	margin-top: 0.75rem !important;
+	margin-bottom: 0.25rem !important;
+	padding-bottom: 0 !important;
+	border-bottom: none !important;
+	font-size: 0.875rem;
+	font-weight: var(--font-weight-medium, 550);
+	color: var(--text-secondary);
+	text-transform: none !important;
+}
+
+/* The panel is narrow, the columns of the options go one under the other */
+.writing-settings .row > [class*="col-"] {
+	flex: 0 0 100%;
+	max-width: 100%;
+}
+
+/* On large screens the writing column makes room for the panel instead of going under it,
+   with the same gap to the panel as the sidebar items have to the left edge */
+@media (min-width: 992px) {
+	.settings-open .sidebar + div {
+		padding-right: calc(380px + 1rem);
+	}
+}
+
+/* Example of the URL before the content has a title */
+.writing-url-example {
+	opacity: 0.5;
+	font-style: italic;
+}
+
+.writing-status > span:not(:empty):not(.d-none) ~ #jsurlPreview::before {
+	content: "|";
+	margin-right: 0.5rem;
+	opacity: 0.5;
+}
+
+/* Focus mode: only the title, the editor, Images, Preview and Save */
+@media (min-width: 992px) {
+	.writing-focus .sidebar,
+	.writing-focus #jsurlPreview,
+	.writing-focus #jseditorOptions > :not(#jsfocusMode):not(#jsmediaManagerOpenModal) {
+		display: none !important;
+	}
+
+	.writing-focus .sidebar + div {
+		flex: 0 0 100%;
+		max-width: 100%;
+	}
+}
+
+/* The status on the left, the options, Preview and Save on the right, in one row */
 #jseditorToolbar {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.25rem;
-}
-
-#jseditorToolbarLeft {
-	order: 1;
-	flex-shrink: 0;
-	white-space: nowrap;
+	gap: 0.5rem;
+	min-height: 2rem;
 }
 
 #jseditorToolbarRight {
-	order: 2;
+	flex-shrink: 0;
 	margin-left: auto;
 }
 
 #jseditorToolbar .alert {
-	order: 3;
 	flex-basis: 100%;
 }
 
 /* The Save button is a split button: hovering either half highlights the
    whole button, it reads as a single control. No lift and no shadow like the
    other primary buttons, only the fill changes */
-#jseditorToolbarLeft .btn-group > .btn-primary {
-	box-shadow: none;
+/* All the buttons on the right of the top bar have the same height, with or without icon */
+#jseditorToolbarRight {
+	align-items: stretch !important;
 }
 
-#jseditorToolbarLeft .btn-group:hover > .btn-primary,
-#jseditorToolbarLeft .btn-group:has(.dropdown-menu.show) > .btn-primary {
+/* Same height as the light buttons next to it, they have a 2px border */
+#jsbuttonSave {
+	box-shadow: none;
+	border: 2px solid var(--button-primary-bg, #0078D4);
+}
+
+#jsbuttonSave:hover {
 	transform: none;
-	background-color: var(--primary-blue-dark, #005A9E);
+	background-color: var(--button-primary-hover-bg, #005A9E);
+	border-color: var(--button-primary-hover-bg, #005A9E);
 }
 
 /* Every toolbar button stays in place on hover, only its fill changes */
@@ -1586,12 +1757,14 @@ td.rowURL .fa {
 }
 
 @media (max-width: 575.98px) {
-	#jseditorToolbarRight button {
-		font-size: 0px !important;
-	}
-
-	#jseditorToolbarRight button span {
-		font-size: 16px !important;
+	/* Phones: Options and Preview show only their icons */
+	#jseditorToolbar .btn-label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
 	}
 
 	.contentTools .btn {

@@ -52,13 +52,13 @@ a.text-danger:hover {
 }
 
 .btn-primary {
-	background: var(--primary-blue, #0078D4);
+	background: var(--button-primary-bg, #0078D4);
 	border: none;
 	font-weight: var(--font-weight-semibold, 650);
 }
 
 .btn-primary:hover {
-	background: var(--primary-blue-dark, #005A9E);
+	background: var(--button-primary-hover-bg, #005A9E);
 	border: none;
 	transform: translateY(-1px);
 }
