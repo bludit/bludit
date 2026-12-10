@@ -1566,7 +1566,8 @@ td.rowURL .fa {
 .writing-status {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	flex-wrap: wrap;
+	gap: 0 0.5rem;
 	flex: 1 1 0;
 	min-width: 0;
 	overflow: hidden;
@@ -1582,12 +1583,9 @@ td.rowURL .fa {
 	margin-right: 0.5rem;
 }
 
-/* The URL of the content after the words, it is cut with an ellipsis when it is long */
-.writing-status > span {
-	flex-shrink: 0;
-}
-
+/* The URL of the content under the status, it is cut with an ellipsis when it is long */
 #jsurlPreview {
+	flex-basis: 100%;
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -1678,12 +1676,6 @@ td.rowURL .fa {
 .writing-url-example {
 	opacity: 0.5;
 	font-style: italic;
-}
-
-.writing-status > span:not(:empty):not(.d-none) ~ #jsurlPreview::before {
-	content: "|";
-	margin-right: 0.5rem;
-	opacity: 0.5;
 }
 
 /* Focus mode: only the title, the editor, Images, Preview and Save */
