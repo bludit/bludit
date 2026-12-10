@@ -1156,16 +1156,8 @@ function ajaxResponse($status = 0, $message = "", $data = array())
 | @return	string/boolean	Path and filename of the new image or FALSE if there were some error
 */
 
-// Cleans an SVG file in place, it keeps only the elements and attributes of a
-// static image. Anything else is removed: scripts, animations, iframes,
-// foreignObject, event attributes (on*) and links that are not to the same
-// document (#id) or an embedded raster image. It's an allowlist, an element
-// or a trick not listed here is removed instead of slipping through.
-// Returns false if the file is not valid XML or has a DOCTYPE, callers treat
-// false as a rejection.
 function sanitizeSVG($file)
 {
-	// Elements of a static image, the comparison is case sensitive like XML
 	$allowedElements = array(
 		'svg', 'g', 'defs', 'symbol', 'use', 'view', 'title', 'desc', 'metadata', 'switch', 'style',
 		'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon',
@@ -1184,30 +1176,17 @@ function sanitizeSVG($file)
 	}
 
 	$dom = new DOMDocument();
-	$previousLibxmlErrors = libxml_use_internal_errors(true);
-	$loaded = $dom->loadXML($content);
-	libxml_clear_errors();
-	libxml_use_internal_errors($previousLibxmlErrors);
-	if (!$loaded) {
-		return false;
-	}
-
-	// A DOCTYPE can define entities the checks below never see (XXE, entity
-	// expansion), SVG images don't need one
-	if ($dom->doctype !== null) {
+	if (!@$dom->loadXML($content) || $dom->doctype !== null) {
 		return false;
 	}
 
 	$xpath = new DOMXPath($dom);
 
-	// Processing instructions, for example xml-stylesheet
 	foreach (iterator_to_array($xpath->query('//processing-instruction()')) as $node) {
 		$node->parentNode->removeChild($node);
 	}
 
 	foreach (iterator_to_array($xpath->query('//*')) as $element) {
-		// Elements in the SVG namespace (or without one) and in the list,
-		// an <html:script> or <iframe> in another namespace is removed too
 		$svgNamespace = ($element->namespaceURI === null || $element->namespaceURI === 'http://www.w3.org/2000/svg');
 		if (!$svgNamespace || !in_array($element->localName, $allowedElements, true)) {
 			$element->parentNode->removeChild($element);
@@ -1217,19 +1196,10 @@ function sanitizeSVG($file)
 		$toRemove = array();
 		foreach ($element->attributes as $attr) {
 			$name = strtolower($attr->localName);
-			// Browsers ignore control characters and spaces in a URL scheme
 			$value = strtolower(preg_replace('/[\x00-\x20\x7f]+/', '', $attr->value));
-
-			if (strpos($name, 'on') === 0) {
-				// Event attributes, onload, onclick...
+			$safeHref = preg_match('#^(\#|data:image/(png|jpe?g|gif|webp|avif)[;,])#', $value);
+			if (strpos($name, 'on') === 0 || ($name === 'href' && !$safeHref)) {
 				$toRemove[] = $attr;
-			} elseif ($name === 'href') {
-				// href and xlink:href, only to the same document or a raster image
-				$fragment = (strpos($value, '#') === 0);
-				$rasterImage = (bool) preg_match('#^data:image/(png|jpe?g|gif|webp|avif)[;,]#', $value);
-				if (!$fragment && !$rasterImage) {
-					$toRemove[] = $attr;
-				}
 			}
 		}
 		foreach ($toRemove as $attr) {
@@ -1237,12 +1207,7 @@ function sanitizeSVG($file)
 		}
 	}
 
-	$sanitized = $dom->saveXML();
-	if ($sanitized === false) {
-		return false;
-	}
-
-	return file_put_contents($file, $sanitized) !== false;
+	return file_put_contents($file, $dom->saveXML()) !== false;
 }
 
 function transformImage($file, $imageDir, $thumbnailDir = false)
