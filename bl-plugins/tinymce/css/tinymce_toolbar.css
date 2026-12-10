@@ -1,15 +1,60 @@
-.tox .tox-toolbar, .tox .tox-toolbar__overflow, .tox .tox-toolbar__primary {
-	border-top: none !important;
+/* Flat style: one border, no shadows, no gradients, the toolbar and the
+   content share the same background */
+.tox.tox-tinymce {
+	border: 1px solid var(--border-editor, #ccc);
+	border-radius: var(--radius-md, 8px);
+	box-shadow: none;
 }
 
-/* TinyMCE focus styling to match the theme */
-.tox-tinymce:focus,
-.tox-tinymce--focused {
-	border: 2px solid #b0bec5 !important;
+.tox .tox-editor-header,
+.tox:not(.tox-tinymce-inline) .tox-editor-header {
+	padding: 0;
+	border-bottom: 1px solid var(--border-editor, #ccc) !important;
 	box-shadow: none !important;
-	outline: none !important;
 }
 
-.tox-edit-focus .tox-edit-area::before {
-	opacity: 0 !important;
+.tox .tox-toolbar,
+.tox .tox-toolbar__overflow,
+.tox .tox-toolbar__primary {
+	border-top: none !important;
+	background-image: none !important;
+}
+
+/* No outline inside the editor when it has the focus, the border changes color */
+.tox .tox-edit-area::before {
+	display: none !important;
+}
+
+.tox.tox-tinymce.tox-edit-focus {
+	border-color: var(--focus-border, #b0bec5);
+}
+
+/* Toolbar buttons and the block format dropdown have no fill until hovered */
+.tox .tox-tbtn:not(:hover):not(:focus):not(.tox-tbtn--enabled) {
+	background: transparent;
+}
+
+/* The floating toolbar on selected text */
+.tox .tox-pop__dialog {
+	box-shadow: none;
+}
+
+/* Dark mode: the oxide-dark skin with the colors of the admin panel */
+[data-bs-theme="dark"] .tox.tox-tinymce,
+[data-bs-theme="dark"] .tox:not(.tox-tinymce-inline) .tox-editor-header,
+[data-bs-theme="dark"] .tox .tox-toolbar-overlord,
+[data-bs-theme="dark"] .tox .tox-toolbar,
+[data-bs-theme="dark"] .tox .tox-toolbar__primary,
+[data-bs-theme="dark"] .tox .tox-toolbar__overflow,
+[data-bs-theme="dark"] .tox .tox-edit-area__iframe {
+	background-color: var(--bg-card);
+}
+
+[data-bs-theme="dark"] .tox .tox-menu,
+[data-bs-theme="dark"] .tox .tox-dialog,
+[data-bs-theme="dark"] .tox .tox-dialog__header,
+[data-bs-theme="dark"] .tox .tox-dialog__footer,
+[data-bs-theme="dark"] .tox .tox-pop__dialog {
+	background-color: var(--bg-card);
+	border-color: var(--border-color);
 }
