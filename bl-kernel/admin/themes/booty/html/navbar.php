@@ -67,7 +67,7 @@
 						<?php $L->p('Profile') ?></a>
 				</li>
 				<li class="nav-item">
-					<a class="nav-link" href="<?php echo HTML_PATH_ADMIN_ROOT.'logout' ?>">
+					<a class="nav-link" href="#" onclick="document.getElementById('jsformLogout').submit(); return false;">
 						<?php $L->p('Logout') ?></a>
 				</li>
 			</ul>

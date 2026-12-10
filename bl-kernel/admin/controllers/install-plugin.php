@@ -18,13 +18,16 @@ checkRole(array('admin'));
 // POST Method
 // ============================================================================
 
+$pluginClassName = $layout['parameters'];
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+	if (!activatePlugin($pluginClassName)) {
+		Log::set('Fail when try to activate the plugin.', LOG_TYPE_ERROR);
+	}
+}
+
 // ============================================================================
 // Main after POST
 // ============================================================================
-$pluginClassName = $layout['parameters'];
-if (!activatePlugin($pluginClassName)) {
-	Log::set('Fail when try to activate the plugin.', LOG_TYPE_ERROR);
-}
 
 // Go back to the plugins page, the alert with the result is set by activatePlugin()
 Redirect::page('plugins#'.$pluginClassName);

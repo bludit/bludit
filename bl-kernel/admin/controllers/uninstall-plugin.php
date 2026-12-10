@@ -18,9 +18,11 @@ checkRole(array('admin'));
 // POST Method
 // ============================================================================
 
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+	deactivatePlugin($layout['parameters']);
+}
+
 // ============================================================================
 // Main after POST
 // ============================================================================
-$pluginClassName = $layout['parameters'];
-deactivatePlugin($pluginClassName);
 Redirect::page('plugins');

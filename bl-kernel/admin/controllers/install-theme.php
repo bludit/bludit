@@ -18,13 +18,11 @@ checkRole(array('admin'));
 // POST Method
 // ============================================================================
 
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+	activateTheme($layout['parameters']);
+}
+
 // ============================================================================
 // Main after POST
 // ============================================================================
-$themeDirectory = $layout['parameters'];
-
-// Activate theme
-activateTheme($themeDirectory);
-
-// Redirect
 Redirect::page('themes');

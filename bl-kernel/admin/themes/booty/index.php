@@ -71,6 +71,10 @@
 <!-- Alert -->
 <?php include('html/alert.php'); ?>
 
+<form id="jsformLogout" method="post" action="<?php echo HTML_PATH_ADMIN_ROOT.'logout' ?>" class="d-none">
+	<input type="hidden" name="tokenCSRF" value="<?php echo $security->getTokenCSRF() ?>">
+</form>
+
 <!-- Navbar, only for small devices -->
 <?php include('html/navbar.php'); ?>
 
