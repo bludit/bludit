@@ -1543,6 +1543,7 @@ td.rowURL .fa {
 .writing-area {
 	width: 100%;
 	max-width: 780px;
+	height: calc(100vh - 1rem - 10px);
 	margin: 0 auto;
 }
 

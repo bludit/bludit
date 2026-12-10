@@ -8,7 +8,7 @@
 // FORM START
 echo Bootstrap::formOpen(array(
 	'id' => 'jsform',
-	'class' => 'writing-area d-flex flex-column h-100'
+	'class' => 'writing-area d-flex flex-column'
 ));
 
 // Token CSRF
