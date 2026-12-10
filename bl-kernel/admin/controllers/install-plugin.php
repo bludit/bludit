@@ -18,8 +18,6 @@ checkRole(array('admin'));
 // POST Method
 // ============================================================================
 
-// Only by POST, the token is checked for every POST request, a GET link from
-// another site can't activate a plugin
 $pluginClassName = $layout['parameters'];
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 	if (!activatePlugin($pluginClassName)) {

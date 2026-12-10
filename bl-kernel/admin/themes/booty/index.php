@@ -71,7 +71,6 @@
 <!-- Alert -->
 <?php include('html/alert.php'); ?>
 
-<!-- Logout, only by POST with the CSRF token, the Logout links submit this form -->
 <form id="jsformLogout" method="post" action="<?php echo HTML_PATH_ADMIN_ROOT.'logout' ?>" class="d-none">
 	<input type="hidden" name="tokenCSRF" value="<?php echo $security->getTokenCSRF() ?>">
 </form>

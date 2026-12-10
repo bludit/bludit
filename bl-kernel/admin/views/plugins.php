@@ -42,8 +42,6 @@ function pluginUpdateAvailable($plugin, $pluginsAvailable) {
 
 // Buttons to update and delete a plugin, plain forms so the action is a POST
 // protected by the tokenCSRF, the links to activate and deactivate are GET
-// A button inside a POST form, it looks like the other links. Changes are made
-// only by POST with the CSRF token, never by a GET link
 function postLink($url, $text) {
 	global $security;
 

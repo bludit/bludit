@@ -16,8 +16,6 @@
 // POST Method
 // ============================================================================
 
-// Only by POST, the token is checked for every POST request, a GET link or an
-// image from another site can't log the user out
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 	$login->logout();
 }
