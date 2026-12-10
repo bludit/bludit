@@ -1686,16 +1686,19 @@ td.rowURL .fa {
 	opacity: 0.5;
 }
 
-/* Focus mode: only the title, the editor, Images, Preview and Save */
-.writing-focus .sidebar,
-.writing-focus #jsurlPreview,
-.writing-focus #jseditorOptions > :not(#jsfocusMode):not(#jsmediaManagerOpenModal) {
-	display: none !important;
-}
+/* Focus mode: only the title, the editor, Images, Preview and Save. Only on
+   large screens, where its toggle is shown, smaller screens can't leave it */
+@media (min-width: 992px) {
+	.writing-focus .sidebar,
+	.writing-focus #jsurlPreview,
+	.writing-focus #jseditorOptions > :not(#jsfocusMode):not(#jsmediaManagerOpenModal) {
+		display: none !important;
+	}
 
-.writing-focus .sidebar + div {
-	flex: 0 0 100%;
-	max-width: 100%;
+	.writing-focus .sidebar + div {
+		flex: 0 0 100%;
+		max-width: 100%;
+	}
 }
 
 /* The status on the left, the options, Preview and Save on the right, in one row */
@@ -1755,9 +1758,18 @@ td.rowURL .fa {
 }
 
 @media (max-width: 575.98px) {
-	/* Phones: Options and Preview show only their icons */
+	/* Phones: Options and Preview show only their icons, the label stays for
+	   screen readers (same as Bootstrap's visually-hidden) */
 	#jseditorToolbar .btn-label {
-		display: none;
+		position: absolute !important;
+		width: 1px !important;
+		height: 1px !important;
+		padding: 0 !important;
+		margin: -1px !important;
+		overflow: hidden !important;
+		clip: rect(0, 0, 0, 0) !important;
+		white-space: nowrap !important;
+		border: 0 !important;
 	}
 
 	.contentTools .btn {

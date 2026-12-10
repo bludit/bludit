@@ -66,8 +66,11 @@ $statusBadges = array(
 	'scheduled' => array('label' => $L->g('Scheduled'), 'class' => 'status-scheduled')
 );
 $statusBadge = isset($statusBadges[$page->type()]) ? $statusBadges[$page->type()] : $statusBadges['draft'];
-$savedRaw = $page->getValue('dateModified') ? $page->getValue('dateModified') : $page->dateRaw();
-if (substr($savedRaw, 0, 10) == Date::current('Y-m-d')) {
+// Only the modification date, the publication date can be in the future or the past
+$savedRaw = $page->getValue('dateModified');
+if (empty($savedRaw)) {
+	$savedAt = '';
+} elseif (substr($savedRaw, 0, 10) == Date::current('Y-m-d')) {
 	$savedAt = $L->g('Saved at') . ' ' . Date::format($savedRaw, DB_DATE_FORMAT, 'H:i');
 } else {
 	$savedAt = $L->g('Saved on') . ' ' . Date::format($savedRaw, DB_DATE_FORMAT, $site->dateFormat());
