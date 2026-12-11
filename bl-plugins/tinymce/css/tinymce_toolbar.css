@@ -58,3 +58,8 @@
 	background-color: var(--bg-card);
 	border-color: var(--border-color);
 }
+
+/* The editor fills the writing area down to its bottom */
+.writing-area .tox.tox-tinymce {
+	flex: 1 1 0;
+}
