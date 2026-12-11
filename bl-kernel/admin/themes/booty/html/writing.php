@@ -80,6 +80,7 @@
 			var minutes = Math.max(1, Math.round(words / 200));
 			$("#jswordCount").text(words == 0 ? "" : words + " " + (words == 1 ? textWord : textWords) + " · " + minutes + " " + textMinRead);
 		}
+		window.bluditUpdateWordCount = updateWordCount;
 		updateWordCount();
 		setInterval(updateWordCount, 2000);
 
