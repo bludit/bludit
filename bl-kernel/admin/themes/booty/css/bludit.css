@@ -1567,8 +1567,7 @@ td.rowURL .fa {
 .writing-status {
 	display: flex;
 	align-items: center;
-	flex-wrap: wrap;
-	gap: 0 0.5rem;
+	gap: 0.5rem;
 	flex: 1 1 0;
 	min-width: 0;
 	overflow: hidden;
@@ -1582,18 +1581,6 @@ td.rowURL .fa {
 #jsautosaveStatus:not(:empty) ~ #jswordCount:not(:empty)::before {
 	content: "·";
 	margin-right: 0.5rem;
-}
-
-/* The URL of the content under the status, it is cut with an ellipsis when it is long */
-#jsurlPreview {
-	flex-basis: 100%;
-	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-#jsurlPreview:hover {
-	color: var(--text-primary) !important;
 }
 
 /* Settings: a panel on the right with all the options of the content */
@@ -1673,16 +1660,9 @@ td.rowURL .fa {
 	}
 }
 
-/* Example of the URL before the content has a title */
-.writing-url-example {
-	opacity: 0.5;
-	font-style: italic;
-}
-
 /* Focus mode: only the title, the editor, Images, Preview and Save */
 @media (min-width: 992px) {
 	.writing-focus .sidebar,
-	.writing-focus #jsurlPreview,
 	.writing-focus #jseditorOptions > :not(#jsfocusMode):not(#jsmediaManagerOpenModal) {
 		display: none !important;
 	}

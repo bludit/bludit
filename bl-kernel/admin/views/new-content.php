@@ -56,7 +56,6 @@ $draftLabel = $L->g('Save as draft');
 		<span id="jsscheduleBadge" class="status-badge status-badge-inline status-scheduled d-none"><span class="fa fa-clock-o"></span> <?php $L->p('Scheduled') ?></span>
 		<span id="jsautosaveStatus"><?php $L->p('Not saved yet') ?></span>
 		<span id="jswordCount"></span>
-		<a id="jsurlPreview" href="#jsoptionsSeo" class="text-muted text-decoration-none" data-settings-section="jsoptionsSeo" title="<?php $L->p('SEO') ?>"><span id="jsurlPreviewText"></span><span id="jsurlPreviewSlug"></span></a>
 	</div>
 
 	<div id="jseditorToolbarRight" class="d-flex align-items-center gap-1" role="group" aria-label="<?php $L->p('Options') ?>">
@@ -292,11 +291,9 @@ $draftLabel = $L->g('Save as draft');
 						var parent = $("#jsparent").val();
 						var currentKey = "";
 						var ajax = new bluditAjax();
-						// The generated slug goes to the friendly URL and to the URL under the title
 						var callBack = {
 							val: function(slug) {
 								$("#jsslug").val(slug);
-								updateUrlPreview();
 							}
 						};
 						ajax.generateSlug(text, parent, currentKey, callBack);
@@ -504,18 +501,6 @@ foreach ($customFields as $field => $options) {
 				$("#jseditor").val($('#jseditor').val() + '<a href="' + sanitizeHTML(link) + '"><img src="' + sanitizeHTML(filename) + '" alt="' + sanitizeHTML(String(imageAlt)) + '"></a>');
 			};
 		}
-
-		// URL of the content in the top bar, built from the parent and the friendly URL.
-		// Without a friendly URL yet, an example in grey shows where the title goes
-		window.updateUrlPreview = function() {
-			var slug = $("#jsslug").val();
-			var parent = $("#jsparent").val();
-			$("#jsurlPreviewText").text(<?php echo json_encode(DOMAIN_PAGES) ?> + (parent ? parent + "/" : ""));
-			$("#jsurlPreviewSlug").text(slug || <?php echo json_encode($L->g('your-title')) ?>).toggleClass("writing-url-example", !slug);
-		};
-		$("#jsslug").on("input", updateUrlPreview);
-		$("#jsparent").on("change", updateUrlPreview);
-		updateUrlPreview();
 
 		// Button preview
 		$("#jsbuttonPreview").on("click", function() {

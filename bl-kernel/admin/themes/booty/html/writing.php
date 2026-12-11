@@ -16,16 +16,6 @@
 				document.documentElement.classList.remove("settings-open");
 				$("#jssettingsToggle").attr("aria-expanded", "false");
 			});
-
-			// Links to a section, like the URL in the top bar, open the panel on that section
-			$("[data-settings-section]").on("click", function(e) {
-				e.preventDefault();
-				var section = document.getElementById($(this).data("settings-section"));
-				var opener = this;
-				settingsPanel.addEventListener("hidden.bs.offcanvas", function() { opener.focus(); }, { once: true });
-				bootstrap.Offcanvas.getOrCreateInstance(settingsPanel).show();
-				settingsPanel.querySelector(".offcanvas-body").scrollTop = section.offsetTop - 8;
-			});
 		}
 
 		// Focus mode: hides the sidebar and the options, the preference is kept in the browser

@@ -81,7 +81,6 @@ if (empty($savedRaw)) {
 		<span id="jsstatusBadge" class="status-badge status-badge-inline <?php echo $statusBadge['class'] ?>"><?php echo $statusBadge['label'] ?></span>
 		<span id="jsautosaveStatus"><?php echo $savedAt ?></span>
 		<span id="jswordCount"></span>
-		<a id="jsurlPreview" href="#jsoptionsSeo" class="text-muted text-decoration-none" data-settings-section="jsoptionsSeo" title="<?php $L->p('SEO') ?>"><span id="jsurlPreviewText"></span><span id="jsurlPreviewSlug"></span></a>
 	</div>
 
 	<div id="jseditorToolbarRight" class="d-flex align-items-center gap-1" role="group" aria-label="<?php $L->p('Options') ?>">
@@ -563,18 +562,6 @@ foreach ($customFields as $field => $options) {
 				$("#jseditor").val($('#jseditor').val() + '<a href="' + sanitizeHTML(link) + '"><img src="' + sanitizeHTML(filename) + '" alt="' + sanitizeHTML(String(imageAlt)) + '"></a>');
 			};
 		}
-
-		// URL of the content in the top bar, built from the parent and the friendly URL.
-		// Without a friendly URL yet, an example in grey shows where the title goes
-		window.updateUrlPreview = function() {
-			var slug = $("#jsslug").val();
-			var parent = $("#jsparent").val();
-			$("#jsurlPreviewText").text(<?php echo json_encode(DOMAIN_PAGES) ?> + (parent ? parent + "/" : ""));
-			$("#jsurlPreviewSlug").text(slug || <?php echo json_encode($L->g('your-title')) ?>).toggleClass("writing-url-example", !slug);
-		};
-		$("#jsslug").on("input", updateUrlPreview);
-		$("#jsparent").on("change", updateUrlPreview);
-		updateUrlPreview();
 
 		// Button preview
 		$("#jsbuttonPreview").on("click", function() {
