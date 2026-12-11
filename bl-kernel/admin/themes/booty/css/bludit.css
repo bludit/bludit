@@ -1607,7 +1607,7 @@ td.rowURL .fa {
 }
 
 .settings-section {
-	padding: 1rem 0;
+	padding: 1.25rem 0;
 	border-bottom: 1px solid var(--border-color);
 }
 
@@ -1615,26 +1615,7 @@ td.rowURL .fa {
 	border-bottom: none;
 }
 
-.settings-section {
-	padding: 1.25rem 0;
-}
-
-/* Section titles are the headings of the panel, the field labels go one step below */
-.settings-section-title {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	margin-bottom: 0.25rem;
-	font-size: 1rem;
-	font-weight: var(--font-weight-semibold, 650);
-	color: var(--text-primary);
-}
-
-.settings-section-title .fa {
-	color: var(--text-muted);
-}
-
-/* Inside the panel the field labels are plain, the section titles are the headings */
+/* Inside the panel the field labels are plain */
 .writing-settings label:not(.form-check-label) {
 	margin-top: 0.75rem !important;
 	margin-bottom: 0.25rem !important;

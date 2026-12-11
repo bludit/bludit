@@ -109,8 +109,7 @@ if (empty($savedRaw)) {
 	<button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="<?php $L->p('Close') ?>"></button>
 </div>
 <div class="offcanvas-body">
-<section id="jsoptionsGeneral" class="settings-section">
-<h6 class="settings-section-title"><span class="fa fa-cog fa-fw"></span> <?php $L->p('General') ?></h6>
+<section class="settings-section">
 			<div class="row">
 			<div class="col-md-7">
 			<?php
@@ -221,8 +220,66 @@ if (empty($savedRaw)) {
 			</script>
 </section>
 
-<section id="jsoptionsAdvanced" class="settings-section">
-<h6 class="settings-section-title"><span class="fa fa-sliders fa-fw"></span> <?php $L->p('Advanced') ?></h6>
+<section class="settings-section">
+			<?php
+			// Friendly URL
+			echo Bootstrap::formInputTextBlock(array(
+				'name' => 'slug',
+				'tip' => $L->g('URL associated with the content'),
+				'label' => $L->g('Friendly URL'),
+				'placeholder' => $L->g('Leave empty for autocomplete by Bludit.'),
+				'value' => $page->slug()
+			));
+
+			// Meta description
+			echo Bootstrap::formTextareaBlock(array(
+				'name' => 'description',
+				'label' => $L->g('Meta description'),
+				'selected' => '',
+				'class' => '',
+				'value' => $page->description(),
+				'rows' => 4,
+				'placeholder' => '',
+				'tip' => ''
+			));
+			?>
+			<small class="form-text text-muted d-flex justify-content-between gap-3">
+				<span><?php $L->p('meta-description-tip') ?></span>
+				<span id="jsmetaDescriptionCounter" class="text-nowrap"><span id="jsmetaDescriptionCount">0</span>/160</span>
+			</small>
+</section>
+
+<?php if (!empty($site->customFields())) : ?>
+<section class="settings-section">
+				<?php
+				$customFields = $site->customFields();
+				foreach ($customFields as $field => $options) {
+					if (!isset($options['position'])) {
+						if ($options['type'] == "string") {
+							echo Bootstrap::formInputTextBlock(array(
+								'name' => 'custom[' . $field . ']',
+								'value' => (isset($options['default']) ? $options['default'] : ''),
+								'tip' => (isset($options['tip']) ? $options['tip'] : ''),
+								'label' => (isset($options['label']) ? $options['label'] : ''),
+								'placeholder' => (isset($options['placeholder']) ? $options['placeholder'] : ''),
+								'value' => $page->custom($field)
+							));
+						} elseif ($options['type'] == "bool") {
+							echo Bootstrap::formCheckbox(array(
+								'name' => 'custom[' . $field . ']',
+								'label' => (isset($options['label']) ? $options['label'] : ''),
+								'placeholder' => (isset($options['placeholder']) ? $options['placeholder'] : ''),
+								'checked' => $page->custom($field),
+								'labelForCheckbox' => (isset($options['tip']) ? $options['tip'] : '')
+							));
+						}
+					}
+				}
+				?>
+</section>
+<?php endif ?>
+
+<section class="settings-section">
 			<?php
 			// Type
 			echo Bootstrap::formSelectBlock(array(
@@ -337,67 +394,6 @@ if (empty($savedRaw)) {
 					});
 				});
 			</script>
-</section>
-
-<?php if (!empty($site->customFields())) : ?>
-<section id="jsoptionsCustom" class="settings-section<?php echo empty($site->customFields()) ? ' d-none' : '' ?>">
-<?php if (!empty($site->customFields())) : ?><h6 class="settings-section-title"><span class="fa fa-list fa-fw"></span> <?php $L->p('Custom') ?></h6><?php endif ?>
-				<?php
-				$customFields = $site->customFields();
-				foreach ($customFields as $field => $options) {
-					if (!isset($options['position'])) {
-						if ($options['type'] == "string") {
-							echo Bootstrap::formInputTextBlock(array(
-								'name' => 'custom[' . $field . ']',
-								'value' => (isset($options['default']) ? $options['default'] : ''),
-								'tip' => (isset($options['tip']) ? $options['tip'] : ''),
-								'label' => (isset($options['label']) ? $options['label'] : ''),
-								'placeholder' => (isset($options['placeholder']) ? $options['placeholder'] : ''),
-								'value' => $page->custom($field)
-							));
-						} elseif ($options['type'] == "bool") {
-							echo Bootstrap::formCheckbox(array(
-								'name' => 'custom[' . $field . ']',
-								'label' => (isset($options['label']) ? $options['label'] : ''),
-								'placeholder' => (isset($options['placeholder']) ? $options['placeholder'] : ''),
-								'checked' => $page->custom($field),
-								'labelForCheckbox' => (isset($options['tip']) ? $options['tip'] : '')
-							));
-						}
-					}
-				}
-				?>
-</section>
-<?php endif ?>
-
-<section id="jsoptionsSeo" class="settings-section">
-<h6 class="settings-section-title"><span class="fa fa-search fa-fw"></span> <?php $L->p('SEO') ?></h6>
-			<?php
-			// Friendly URL
-			echo Bootstrap::formInputTextBlock(array(
-				'name' => 'slug',
-				'tip' => $L->g('URL associated with the content'),
-				'label' => $L->g('Friendly URL'),
-				'placeholder' => $L->g('Leave empty for autocomplete by Bludit.'),
-				'value' => $page->slug()
-			));
-
-			// Meta description
-			echo Bootstrap::formTextareaBlock(array(
-				'name' => 'description',
-				'label' => $L->g('Meta description'),
-				'selected' => '',
-				'class' => '',
-				'value' => $page->description(),
-				'rows' => 4,
-				'placeholder' => '',
-				'tip' => ''
-			));
-			?>
-			<small class="form-text text-muted d-flex justify-content-between gap-3">
-				<span><?php $L->p('meta-description-tip') ?></span>
-				<span id="jsmetaDescriptionCounter" class="text-nowrap"><span id="jsmetaDescriptionCount">0</span>/160</span>
-			</small>
 			<?php
 
 			// Robots
