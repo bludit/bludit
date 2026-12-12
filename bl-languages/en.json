@@ -438,6 +438,7 @@
     "thumbnail-quality-in-percentage": "Thumbnail quality in percentage (%).",
     "maximum-load-file-size-allowed:": "Maximum load file size allowed:",
     "file-type-is-not-supported": "File type is not supported. Allowed types:",
+    "file-mime-type-is-not-supported": "File MIME type is not supported. Allowed types:",
     "page-content": "Page content",
     "markdown-parser": "Markdown parser",
     "site-logo": "Site logo",

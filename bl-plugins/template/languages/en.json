@@ -6,7 +6,6 @@
 	"template-help": "Write the theme in plain HTML and CSS. {{ name }} prints a placeholder, {{#if name}} ... {{else}} ... {{/if}} shows a part only when the placeholder has a value. Nothing is saved if a file has an error.",
 	"placeholders": "Placeholders",
 	"placeholder": "Placeholder",
-	"description": "Description",
 	"use": "Use",
 	"print": "print",
 	"only-in": "Only in"

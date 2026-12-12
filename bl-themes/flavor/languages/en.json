@@ -3,17 +3,8 @@
 		"name": "Flavor",
 		"description": "A minimal, clean blog theme powered by Tailwind CSS. Features a centered layout, elegant typography with and emerald accents."
 	},
-	"read-more": "Read more",
-	"reading-time": "Reading time",
 	"read": "read",
 	"back-to-home": "Back to home",
-	"previous": "Previous",
-	"next": "Next",
-	"blog": "Blog",
-	"tag": "Tag",
-	"category": "Category",
-	"no-pages-found": "No pages found",
-	"page-not-found": "Page not found",
 	"the-page-you-are-looking-for-does-not-exist-or-has-been-moved": "The page you are looking for does not exist or has been moved.",
 	"in-this-section": "In this section",
 	"social-links": "Social links"

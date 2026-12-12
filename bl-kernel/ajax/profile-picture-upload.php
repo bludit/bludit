@@ -50,7 +50,7 @@ if (!in_array($fileExtension, $GLOBALS['ALLOWED_IMG_EXTENSION']) ) {
 $fileMimeType = Filesystem::mimeType($_FILES['profilePictureInputFile']['tmp_name']);
 if ($fileMimeType!==false) {
 	if (!in_array($fileMimeType, $GLOBALS['ALLOWED_IMG_MIMETYPES'])) {
-		$message = $L->g('file-type-is-not-supported').' '.implode(', ',$GLOBALS['ALLOWED_IMG_MIMETYPES']);
+		$message = $L->g('file-mime-type-is-not-supported').' '.implode(', ',$GLOBALS['ALLOWED_IMG_MIMETYPES']);
 		Log::set($message, LOG_TYPE_ERROR);
 		ajaxResponse(1, $message);
 	}
