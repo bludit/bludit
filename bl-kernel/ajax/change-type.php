@@ -48,7 +48,7 @@ if ($current === $newType) {
 // Authors can only change their own pages
 if (checkRole(array('author'), false)) {
 	if ($pages->db[$key]['username'] !== $login->username()) {
-		ajaxResponse(1, $L->g('Permission denied.'));
+		ajaxResponse(1, $L->g('You do not have sufficient permissions'));
 	}
 }
 

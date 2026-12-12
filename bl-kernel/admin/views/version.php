@@ -9,7 +9,7 @@ echo '
 ';
 
 echo '<tr>';
-echo '<td class="row-muted w-25">Bludit Edition</td>';
+echo '<td class="row-muted w-25">'.$L->g('Edition').'</td>';
 if (defined('BLUDIT_PRO')) {
 	echo '<td>PRO - '.$L->g('Thanks for supporting Bludit').' <span class="fa fa-heart" style="color: #ffc107"></span></td>';
 } elseif (defined('BLUDIT_PRO_LICENSE_INVALID')) {
@@ -20,27 +20,27 @@ if (defined('BLUDIT_PRO')) {
 echo '</tr>';
 
 echo '<tr>';
-echo '<td class="row-muted">Bludit Version</td>';
+echo '<td class="row-muted">'.$L->g('Version').'</td>';
 echo '<td>'.BLUDIT_VERSION.'</td>';
 echo '</tr>';
 
 echo '<tr>';
-echo '<td class="row-muted">Bludit Codename</td>';
+echo '<td class="row-muted">'.$L->g('Codename').'</td>';
 echo '<td>'.BLUDIT_CODENAME.'</td>';
 echo '</tr>';
 
 echo '<tr>';
-echo '<td class="row-muted">Bludit Build Number</td>';
+echo '<td class="row-muted">'.$L->g('Build number').'</td>';
 echo '<td>'.BLUDIT_BUILD.'</td>';
 echo '</tr>';
 
 echo '<tr>';
-echo '<td class="row-muted">Disk usage</td>';
+echo '<td class="row-muted">'.$L->g('Disk usage').'</td>';
 echo '<td>'.Filesystem::bytesToHumanFileSize(Filesystem::getSize(PATH_ROOT)).'</td>';
 echo '</tr>';
 
 echo '<tr>';
-echo '<td><a href="'.HTML_PATH_ADMIN_ROOT.'developers'.'">Bludit Developers</a></td>';
+echo '<td><a href="'.HTML_PATH_ADMIN_ROOT.'developers'.'">'.$L->g('Developers').'</a></td>';
 echo '<td></td>';
 echo '</tr>';
 

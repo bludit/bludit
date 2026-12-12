@@ -16,7 +16,7 @@ if ( ($login->role()!='admin') && ($login->username()!==$username) ) {
 }
 
 if (!isset($_FILES['profilePictureInputFile'])) {
-	ajaxResponse(1, 'Error trying to upload the profile picture.');
+	ajaxResponse(1, $L->g('Error uploading the image.'));
 }
 
 // Check path traversal
@@ -41,7 +41,7 @@ $sanitizedUsername = basename($filename, '.png');
 $fileExtension = Filesystem::extension($_FILES['profilePictureInputFile']['name']);
 $fileExtension = Text::lowercase($fileExtension);
 if (!in_array($fileExtension, $GLOBALS['ALLOWED_IMG_EXTENSION']) ) {
-	$message = $L->g('File type is not supported. Allowed types:').' '.implode(', ',$GLOBALS['ALLOWED_IMG_EXTENSION']);
+	$message = $L->g('file-type-is-not-supported').' '.implode(', ',$GLOBALS['ALLOWED_IMG_EXTENSION']);
 	Log::set($message, LOG_TYPE_ERROR);
 	ajaxResponse(1, $message);
 }
@@ -50,7 +50,7 @@ if (!in_array($fileExtension, $GLOBALS['ALLOWED_IMG_EXTENSION']) ) {
 $fileMimeType = Filesystem::mimeType($_FILES['profilePictureInputFile']['tmp_name']);
 if ($fileMimeType!==false) {
 	if (!in_array($fileMimeType, $GLOBALS['ALLOWED_IMG_MIMETYPES'])) {
-		$message = $L->g('File mime type is not supported. Allowed types:').' '.implode(', ',$GLOBALS['ALLOWED_IMG_MIMETYPES']);
+		$message = $L->g('file-type-is-not-supported').' '.implode(', ',$GLOBALS['ALLOWED_IMG_MIMETYPES']);
 		Log::set($message, LOG_TYPE_ERROR);
 		ajaxResponse(1, $message);
 	}

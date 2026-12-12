@@ -177,7 +177,7 @@ if (empty($savedRaw)) {
 			<label class="mt-4 mb-2 pb-2 border-bottom text-uppercase w-100"><?php $L->p('Cover Image') ?></label>
 			<!-- Click to select an image, click again to remove it -->
 			<div id="jscoverImageBox" class="cover-image">
-				<img id="jscoverImagePreview" class="cover-image-preview" alt="Cover image preview" src="<?php echo ($page->coverImage() ? $page->coverImage() : HTML_PATH_CORE_IMG . 'default.svg') ?>" />
+				<img id="jscoverImagePreview" class="cover-image-preview" alt="<?php $L->p('Cover image') ?>" src="<?php echo ($page->coverImage() ? $page->coverImage() : HTML_PATH_CORE_IMG . 'default.svg') ?>" />
 				<span class="cover-image-remove"><span class="fa fa-trash"></span></span>
 				<span class="cover-image-placeholder"><span class="fa fa-image"></span><?php $L->p('Select cover image') ?></span>
 			</div>

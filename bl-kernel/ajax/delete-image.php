@@ -41,7 +41,7 @@ if (IMAGE_RESTRICT) {
 
 // Delete the original, keep the metadata and the thumbnail when it fails
 if (!Sanitize::pathFile($imagePath, $filename) || !Filesystem::rmfile($imagePath.$filename)) {
-	ajaxResponse(1, 'Error deleting the image.');
+	ajaxResponse(1, $L->g('Error deleting the image.'));
 }
 
 // Remove the metadata (alt text and cached properties) for the image

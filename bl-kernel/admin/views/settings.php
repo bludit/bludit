@@ -628,7 +628,7 @@ echo Bootstrap::formInputHidden(array(
 				<button id="jsbuttonRemoveLogo" type="button" class="btn btn-danger mt-3"><i class="fa fa-trash"></i> <?php $L->p('Remove logo') ?></button>
 			</div>
 			<div class="col-lg-8 col-sm-12 p-0 text-center">
-				<img id="jssiteLogoPreview" class="img-fluid img-thumbnail" alt="Site logo preview" src="<?php echo ($site->logo() ? DOMAIN_UPLOADS . $site->logo(false) . '?version=' . time() : HTML_PATH_CORE_IMG . 'default.svg') ?>" />
+				<img id="jssiteLogoPreview" class="img-fluid img-thumbnail" alt="<?php $L->p('Site logo') ?>" src="<?php echo ($site->logo() ? DOMAIN_UPLOADS . $site->logo(false) . '?version=' . time() : HTML_PATH_CORE_IMG . 'default.svg') ?>" />
 			</div>
 		</div>
 	</div>

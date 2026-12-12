@@ -865,7 +865,7 @@ function changeUserPassword($args)
 
   // Authorization: only admins or the user themselves can change a password
   if ($login->role() !== 'admin' && $login->username() !== $username) {
-    Alert::set($L->g('You do not have permissions to access this page'), ALERT_STATUS_FAIL);
+    Alert::set($L->g('You do not have sufficient permissions'), ALERT_STATUS_FAIL);
     return false;
   }
   $newPassword = $args['newPassword'];
