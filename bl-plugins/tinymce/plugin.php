@@ -277,6 +277,9 @@ class pluginTinymce extends Plugin
 		};
 
 		config.init_instance_callback = function(editor) {
+			if (typeof window.bluditUpdateWordCount == "function") {
+				window.bluditUpdateWordCount();
+			}
 			// Let the content form take its initial snapshot now that the
 			// editor is ready and the content has its final formatting.
 			// Only the first time, the editor is created again when the

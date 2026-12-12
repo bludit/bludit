@@ -1543,6 +1543,7 @@ td.rowURL .fa {
 .writing-area {
 	width: 100%;
 	max-width: 780px;
+	height: calc(100vh - 1rem - 10px);
 	margin: 0 auto;
 }
 
@@ -1582,21 +1583,6 @@ td.rowURL .fa {
 	margin-right: 0.5rem;
 }
 
-/* The URL of the content after the words, it is cut with an ellipsis when it is long */
-.writing-status > span {
-	flex-shrink: 0;
-}
-
-#jsurlPreview {
-	min-width: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-#jsurlPreview:hover {
-	color: var(--text-primary) !important;
-}
-
 /* Settings: a panel on the right with all the options of the content */
 .writing-settings {
 	--bs-offcanvas-width: 380px;
@@ -1621,7 +1607,7 @@ td.rowURL .fa {
 }
 
 .settings-section {
-	padding: 1rem 0;
+	padding: 1.25rem 0;
 	border-bottom: 1px solid var(--border-color);
 }
 
@@ -1629,26 +1615,7 @@ td.rowURL .fa {
 	border-bottom: none;
 }
 
-.settings-section {
-	padding: 1.25rem 0;
-}
-
-/* Section titles are the headings of the panel, the field labels go one step below */
-.settings-section-title {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	margin-bottom: 0.25rem;
-	font-size: 1rem;
-	font-weight: var(--font-weight-semibold, 650);
-	color: var(--text-primary);
-}
-
-.settings-section-title .fa {
-	color: var(--text-muted);
-}
-
-/* Inside the panel the field labels are plain, the section titles are the headings */
+/* Inside the panel the field labels are plain */
 .writing-settings label:not(.form-check-label) {
 	margin-top: 0.75rem !important;
 	margin-bottom: 0.25rem !important;
@@ -1674,22 +1641,9 @@ td.rowURL .fa {
 	}
 }
 
-/* Example of the URL before the content has a title */
-.writing-url-example {
-	opacity: 0.5;
-	font-style: italic;
-}
-
-.writing-status > span:not(:empty):not(.d-none) ~ #jsurlPreview::before {
-	content: "|";
-	margin-right: 0.5rem;
-	opacity: 0.5;
-}
-
 /* Focus mode: only the title, the editor, Images, Preview and Save */
 @media (min-width: 992px) {
 	.writing-focus .sidebar,
-	.writing-focus #jsurlPreview,
 	.writing-focus #jseditorOptions > :not(#jsfocusMode):not(#jsmediaManagerOpenModal) {
 		display: none !important;
 	}
