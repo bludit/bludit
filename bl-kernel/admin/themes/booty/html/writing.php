@@ -88,10 +88,13 @@
 			}
 			lastContent = content;
 
-			var text = content.replace(/<[^<>]*>/g, " ").replace(/&nbsp;/g, " ");
-			// Chinese and Japanese are written without spaces, each character counts as one, punctuation does not count
+			var entities = { amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", nbsp: " " };
+			var text = content.replace(/<[^<>]*>/g, " ").replace(/&(amp|lt|gt|quot|#39|nbsp);/g, function(match, entity) {
+				return entities[entity];
+			}).normalize("NFC");
+			// Chinese and Japanese are written without spaces, each character counts as one, punctuation and emoji do not count
 			var words = (text.match(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\u30fc]|[^\s\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\u30fc]+/gu) || []).filter(function(token) {
-				return !/^[\p{P}\p{S}]+$/u.test(token);
+				return !/^[\p{P}\p{S}\p{M}\u200d]+$/u.test(token);
 			}).length;
 			var category = (words == 1 || !pluralRules) ? (words == 1 ? "one" : "other") : pluralRules.select(words);
 			var textWords = textWordForms[category] || textWordForms.other;
