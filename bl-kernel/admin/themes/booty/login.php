@@ -377,8 +377,14 @@
       position: relative;
     }
 
+    /* Physical padding from the page direction, the username uses dir="auto" and can be LTR on an RTL page */
     .input-icon-wrapper .form-control {
-      padding-inline-start: 38px;
+      padding-left: 38px;
+    }
+
+    [dir="rtl"] .input-icon-wrapper .form-control {
+      padding-left: 14px;
+      padding-right: 38px;
     }
 
     .input-icon-wrapper .input-icon {
@@ -392,7 +398,11 @@
 
     /* Show/hide password */
     .input-icon-wrapper .form-control.has-password-toggle {
-      padding-inline-end: 44px;
+      padding-right: 44px;
+    }
+
+    [dir="rtl"] .input-icon-wrapper .form-control.has-password-toggle {
+      padding-left: 44px;
     }
 
     .input-icon-wrapper .form-control::-ms-reveal {
