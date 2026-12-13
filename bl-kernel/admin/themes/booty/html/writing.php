@@ -58,8 +58,21 @@
 		}
 
 		// Words and reading time, about 200 words per minute
-		var textWord = <?php echo json_encode($L->g('word')) ?>;
-		var textWords = <?php echo json_encode($L->g('words')) ?>;
+		// Optional plural forms (words-two, words-few, words-many) for languages that need them
+		<?php
+			$wordForms = array('one' => $L->g('word'), 'other' => $L->g('words'));
+			foreach (array('two', 'few', 'many') as $category) {
+				$form = $L->g('words-'.$category);
+				if ($form !== 'words-'.$category) {
+					$wordForms[$category] = $form;
+				}
+			}
+		?>
+		var textWordForms = <?php echo json_encode($wordForms) ?>;
+		var pluralRules = null;
+		try {
+			pluralRules = new Intl.PluralRules(<?php echo json_encode(str_replace('_', '-', $L->currentLanguage())) ?>);
+		} catch (error) {}
 		var textMinRead = <?php echo json_encode($L->g('min read')) ?>;
 		var lastContent = null;
 
@@ -76,9 +89,12 @@
 			lastContent = content;
 
 			var text = content.replace(/<[^<>]*>/g, " ").replace(/&nbsp;/g, " ");
-			var words = (text.match(/\S+/g) || []).length;
+			// Chinese and Japanese are written without spaces, each character counts as one
+			var words = (text.match(/[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]|[^\s\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]+/g) || []).length;
+			var category = (words == 1 || !pluralRules) ? (words == 1 ? "one" : "other") : pluralRules.select(words);
+			var textWords = textWordForms[category] || textWordForms.other;
 			var minutes = Math.max(1, Math.round(words / 200));
-			$("#jswordCount").text(words == 0 ? "" : words + " " + (words == 1 ? textWord : textWords) + " · " + minutes + " " + textMinRead);
+			$("#jswordCount").text(words == 0 ? "" : words + " " + textWords + " · " + minutes + " " + textMinRead);
 		}
 		window.bluditUpdateWordCount = updateWordCount;
 		updateWordCount();

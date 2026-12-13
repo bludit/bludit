@@ -521,6 +521,8 @@
     "focus-mode": "Tryb skupienia",
     "word": "słowo",
     "words": "słów",
+    "words-few": "słowa",
+    "words-many": "słów",
     "min-read": "min czytania",
     "draft-autosaved-at": "Szkic zapisany automatycznie o",
     "not-saved-yet": "Jeszcze nie zapisano",
