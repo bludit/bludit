@@ -179,7 +179,7 @@ body {
 	ICONS
 */
 .fa {
-	margin-right: .5rem !important;
+	margin-inline-end: .5rem !important;
 	line-height: inherit;
 }
 
@@ -195,8 +195,8 @@ body {
 
 div.sidebar {
 	background: var(--bg-sidebar);
-	border-right: 1px solid var(--border-color);
-	border-left: 1px solid var(--border-color);
+	border-inline-end: 1px solid var(--border-color);
+	border-inline-start: 1px solid var(--border-color);
 	padding: 10px 15px;
 	position: sticky;
 	top: 0;
@@ -209,8 +209,8 @@ div.sidebar .nav.flex-column {
 }
 
 div.sidebar .nav-item a {
-	padding-left: 5px;
-	padding-right: 5px;
+	padding-inline-start: 5px;
+	padding-inline-end: 5px;
 	color: var(--text-primary);
 	padding-top: 6px;
 	padding-bottom: 6px;
@@ -245,14 +245,14 @@ div.sidebar .nav-item h4 {
 	text-transform: uppercase;
 	font-weight: var(--font-weight-bold);
 	margin-top: 15px;
-	padding-left: 5px;
+	padding-inline-start: 5px;
 	color: var(--text-secondary);
 	letter-spacing: 0.8px;
 }
 
 div.sidebar .nav-item a.sidebar-pro-link {
 	display: block;
-	text-align: right;
+	text-align: end;
 	font-size: var(--font-size-xs);
 	color: var(--text-secondary);
 }
@@ -277,7 +277,7 @@ div.sidebar .nav-item a.sidebar-pro-link:hover {
 	align-items: center;
 	gap: 10px;
 	cursor: text;
-	text-align: left;
+	text-align: start;
 	color: var(--text-muted);
 	transition: border-color 0.2s ease;
 }
@@ -356,7 +356,7 @@ div.sidebar .nav-item a.sidebar-pro-link:hover {
 .quick-search-modal {
 	position: fixed;
 	top: 0;
-	left: 0;
+	inset-inline-start: 0;
 	width: 100%;
 	height: 100%;
 	z-index: 9999;
@@ -373,7 +373,7 @@ div.sidebar .nav-item a.sidebar-pro-link:hover {
 .quick-search-overlay {
 	position: absolute;
 	top: 0;
-	left: 0;
+	inset-inline-start: 0;
 	width: 100%;
 	height: 100%;
 	background: rgba(0, 0, 0, 0.6);
@@ -481,7 +481,7 @@ div.sidebar .nav-item a.sidebar-pro-link:hover {
 
 .search-suggestion .fa {
 	color: var(--text-secondary);
-	margin-right: 14px !important;
+	margin-inline-end: 14px !important;
 	width: 22px;
 	text-align: center;
 	font-size: 16px;
@@ -519,7 +519,7 @@ div.sidebar .nav-item a.sidebar-pro-link:hover {
 
 .search-suggestion-options a {
 	color: var(--text-secondary);
-	margin-right: 16px;
+	margin-inline-end: 16px;
 	font-weight: var(--font-weight-medium);
 	text-decoration: none;
 	transition: color 0.2s ease;
@@ -548,7 +548,7 @@ div.sidebar .nav-item a.sidebar-pro-link:hover {
 	#jscategoryButton,
 	#jsdescriptionButton {
 		width: 100%;
-		text-align: left;
+		text-align: start;
 	}
 }
 
@@ -593,7 +593,7 @@ code {
 }
 
 .table-card > .list-group-sortable .fa {
-	margin-right: 8px;
+	margin-inline-end: 8px;
 	color: var(--text-muted);
 }
 
@@ -1088,7 +1088,7 @@ a.dashboard-tag:hover {
 	border: 0;
 	z-index: 1000;
 	bottom: 20px;
-	right: 20px;
+	inset-inline-end: 20px;
 	margin: 0;
 	font-size: var(--font-size-base);
 	padding: 16px 24px;
@@ -1096,13 +1096,13 @@ a.dashboard-tag:hover {
 
 .alert-success {
 	background: var(--color-success);
-	border-left: none !important;
+	border-inline-start: none !important;
 	color: #ffffff;
 }
 
 .alert-danger {
 	background: var(--color-danger);
-	border-left: none !important;
+	border-inline-start: none !important;
 	color: #ffffff;
 }
 
@@ -1341,7 +1341,7 @@ form.tab-content .tab-pane .form-text:empty {
 }
 
 .table-card td.child {
-	padding-left: 48px;
+	padding-inline-start: 48px;
 }
 
 .row-title {
@@ -1365,7 +1365,7 @@ a.row-title:hover {
 }
 
 .row-meta .fa {
-	margin-right: 2px;
+	margin-inline-end: 2px;
 }
 
 /* Small links below the name: Settings, Deactivate... */
@@ -1580,14 +1580,14 @@ td.rowURL .fa {
 
 #jsautosaveStatus:not(:empty) ~ #jswordCount:not(:empty)::before {
 	content: "·";
-	margin-right: 0.5rem;
+	margin-inline-end: 0.5rem;
 }
 
 /* Settings: a panel on the right with all the options of the content */
 .writing-settings {
 	--bs-offcanvas-width: 380px;
 	background: var(--bg-card);
-	border-left: 1px solid var(--border-color) !important;
+	border-inline-start: 1px solid var(--border-color) !important;
 	color: var(--text-primary);
 }
 
@@ -1637,7 +1637,7 @@ td.rowURL .fa {
    with the same gap to the panel as the sidebar items have to the left edge */
 @media (min-width: 992px) {
 	.settings-open .sidebar + div {
-		padding-right: calc(380px + 1rem);
+		padding-inline-end: calc(380px + 1rem);
 	}
 }
 
@@ -1665,7 +1665,7 @@ td.rowURL .fa {
 
 #jseditorToolbarRight {
 	flex-shrink: 0;
-	margin-left: auto;
+	margin-inline-start: auto;
 }
 
 #jseditorToolbar .alert {
@@ -1707,7 +1707,7 @@ td.rowURL .fa {
 
 /* The icon stays close to its label */
 #jseditorToolbar .btn .fa {
-	margin-right: 0.15rem !important;
+	margin-inline-end: 0.15rem !important;
 }
 
 @media (max-width: 575.98px) {
@@ -1723,7 +1723,7 @@ td.rowURL .fa {
 
 	.contentTools .btn {
 		font-size: 0px !important;
-		margin-right: 5px;
+		margin-inline-end: 5px;
 	}
 
 	.contentTools .btn span {
@@ -1787,9 +1787,9 @@ td.rowURL .fa {
 	display: none;
 	position: absolute;
 	top: 0;
-	right: 0;
+	inset-inline-end: 0;
 	bottom: 0;
-	left: 0;
+	inset-inline-start: 0;
 	align-items: center;
 	justify-content: center;
 	color: #fff;
@@ -1811,9 +1811,9 @@ td.rowURL .fa {
 @media (hover: none) {
 	.cover-image-remove {
 		top: 8px;
-		right: 8px;
+		inset-inline-end: 8px;
 		bottom: auto;
-		left: auto;
+		inset-inline-start: auto;
 		padding: 4px 10px;
 		font-size: 1.2rem;
 		border-radius: 4px;
@@ -1824,9 +1824,9 @@ td.rowURL .fa {
 #jsshadow {
 	position: absolute;
 	top: 0;
-	right: 0;
+	inset-inline-end: 0;
 	bottom: 0;
-	left: 0;
+	inset-inline-start: 0;
 	background-color: rgba(72, 72, 72, 0.7);
 	z-index: 10;
 	display: none;
@@ -2028,7 +2028,7 @@ body .ql-snow .ql-tooltip {
 .media-tile {
 	padding: 0;
 	overflow: hidden;
-	text-align: left;
+	text-align: start;
 	font: inherit;
 	color: inherit;
 	background-color: var(--bs-body-bg);
@@ -2072,8 +2072,8 @@ body .ql-snow .ql-tooltip {
 	position: sticky;
 	top: 0;
 	min-width: 0;
-	padding-left: 1.25rem;
-	border-left: 1px solid var(--bs-border-color);
+	padding-inline-start: 1.25rem;
+	border-inline-start: 1px solid var(--bs-border-color);
 }
 
 .media-details-preview {
@@ -2097,9 +2097,9 @@ body .ql-snow .ql-tooltip {
 
 	.media-details {
 		position: static;
-		padding-left: 0;
+		padding-inline-start: 0;
 		padding-top: 1rem;
-		border-left: 0;
+		border-inline-start: 0;
 		border-top: 1px solid var(--bs-border-color);
 	}
 }

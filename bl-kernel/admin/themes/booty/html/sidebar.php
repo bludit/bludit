@@ -25,7 +25,7 @@
 		<div style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; background: var(--bg-brand); border-radius: 8px; box-shadow: var(--shadow-sm); flex-shrink: 0;">
 			<img src="<?php echo HTML_PATH_CORE_IMG ?>logo.svg" width="18" height="18" alt="bludit-logo" style="filter: brightness(0) invert(1);">
 		</div>
-		<span style="margin-left: 10px; font-weight: 600; font-size: 1rem; color: var(--text-primary); line-height: 1;"><?php echo (defined('BLUDIT_PRO'))?'BLUDIT PRO':'BLUDIT' ?></span>
+		<span style="margin-inline-start: 10px; font-weight: 600; font-size: 1rem; color: var(--text-primary); line-height: 1;"><?php echo (defined('BLUDIT_PRO'))?'BLUDIT PRO':'BLUDIT' ?></span>
 	</li>
 
 	<li class="nav-item">

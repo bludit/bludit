@@ -19,7 +19,7 @@
 	<!-- CSS -->
 	<?php
 		// Admin uses Bootstrap 5, while the public-facing themes still ship with Bootstrap 4.
-		echo Theme::css('bootstrap5.min.css', DOMAIN_CORE_CSS);
+		echo Theme::cssBootstrap();
 		echo Theme::cssLineAwesome();
 		echo Theme::css(array(
 			'bludit.css',
