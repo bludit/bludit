@@ -19,7 +19,7 @@
   <!-- CSS -->
   <?php
   // Admin uses Bootstrap 5, while the public-facing themes still ship with Bootstrap 4.
-  echo Theme::css('bootstrap5.min.css', DOMAIN_CORE_CSS);
+  echo Theme::cssBootstrap();
   echo Theme::css(array(
     'bludit.css',
     'bludit.bootstrap.css'
@@ -72,7 +72,7 @@
       position: absolute;
       z-index: 1;
       top: 32px;
-      left: 40px;
+      inset-inline-start: 40px;
       color: #fff;
       text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
       line-height: 1.1;
@@ -298,7 +298,7 @@
     .login-card .form-check {
       display: flex;
       align-items: center;
-      padding-left: 0;
+      padding-inline-start: 0;
       margin-bottom: 8px;
     }
 
@@ -321,7 +321,8 @@
       color: var(--text-secondary, #475569);
       font-size: 0.9rem;
       margin: 0;
-      padding: 12px 0 12px 8px;
+      padding: 12px 0;
+      padding-inline-start: 8px;
       flex: 1;
       cursor: pointer;
     }
@@ -376,13 +377,19 @@
       position: relative;
     }
 
+    /* Physical padding from the page direction, the username uses dir="auto" and can be LTR on an RTL page */
     .input-icon-wrapper .form-control {
       padding-left: 38px;
     }
 
+    [dir="rtl"] .input-icon-wrapper .form-control {
+      padding-left: 14px;
+      padding-right: 38px;
+    }
+
     .input-icon-wrapper .input-icon {
       position: absolute;
-      left: 14px;
+      inset-inline-start: 14px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-muted, #94A3B8);
@@ -394,6 +401,10 @@
       padding-right: 44px;
     }
 
+    [dir="rtl"] .input-icon-wrapper .form-control.has-password-toggle {
+      padding-left: 44px;
+    }
+
     .input-icon-wrapper .form-control::-ms-reveal {
       display: none;
     }
@@ -401,7 +412,7 @@
     .input-icon-wrapper .password-toggle {
       position: absolute;
       top: 0;
-      right: 0;
+      inset-inline-end: 0;
       bottom: 0;
       width: 44px;
       display: flex;

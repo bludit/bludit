@@ -8,12 +8,6 @@ class pluginTinymce extends Plugin
 		'edit-content'
 	);
 
-	// Bludit languages whose TinyMCE language file has a different name
-	private $languageMap = array(
-		'ar_MA' => 'ar',
-		'gr' => 'el'
-	);
-
 	public function init()
 	{
 		$this->dbFields = array(
@@ -93,9 +87,6 @@ class pluginTinymce extends Plugin
 
 		$candidates = array($L->currentLanguage(), $L->currentLanguageShortVersion());
 		foreach ($candidates as $language) {
-			if (isset($this->languageMap[$language])) {
-				$language = $this->languageMap[$language];
-			}
 			$language = str_replace('_', '-', $language);
 			if (file_exists($this->phpPath() . 'tinymce' . DS . 'langs' . DS . $language . '.js')) {
 				return $language;

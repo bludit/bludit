@@ -338,9 +338,11 @@ class Theme
 		return '<script ' . $attributes . ' src="' . DOMAIN_CORE_JS . 'bootstrap5.bundle.min.js?version=' . BLUDIT_VERSION . '"></script>' . PHP_EOL;
 	}
 
+	// Right-to-left languages get the RTL build of Bootstrap
 	public static function cssBootstrap()
 	{
-		return '<link rel="stylesheet" href="' . DOMAIN_CORE_CSS . 'bootstrap5.min.css?version=' . BLUDIT_VERSION . '">' . PHP_EOL;
+		$file = (self::direction() === 'rtl') ? 'bootstrap5.rtl.min.css' : 'bootstrap5.min.css';
+		return '<link rel="stylesheet" href="' . DOMAIN_CORE_CSS . $file . '?version=' . BLUDIT_VERSION . '">' . PHP_EOL;
 	}
 
 	public static function cssBootstrapIcons()

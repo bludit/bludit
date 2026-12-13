@@ -159,7 +159,7 @@ a.text-danger:hover {
 }
 
 .form-select {
-	padding-right: 2.25rem;
+	padding-inline-end: 2.25rem;
 }
 
 label {
