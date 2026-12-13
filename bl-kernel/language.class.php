@@ -6,6 +6,7 @@ class Language extends dbJSON {
 	public $currentLanguage;
 	public $dates;
 	public $unicodeChars;
+	public $chain;
 
 	function __construct($currentLanguage)
 	{
@@ -15,20 +16,28 @@ class Language extends dbJSON {
 		$this->dates = array();
 		$this->unicodeChars = array();
 
-		// Load default language
-		$filename = PATH_LANGUAGES.DEFAULT_LANGUAGE_FILE;
+		$current = array();
+		$filename = PATH_LANGUAGES.$currentLanguage.'.json';
 		if (Sanitize::pathFile($filename)) {
 			$Tmp = new dbJSON($filename, false);
-			$this->db = array_merge($this->db, $Tmp->db);
+			$current = $Tmp->db;
 		}
 
-		// If the user defined a new language replace the content of the default language
-		// If the new dictionary has missing keys, fallback values are those of the default language
-		$filename = PATH_LANGUAGES.$currentLanguage.'.json';
-		if (Sanitize::pathFile($filename) && (DEFAULT_LANGUAGE_FILE!==$currentLanguage.'.json')) {
-			$Tmp = new dbJSON($filename, false);
-			$this->db = array_merge($this->db, $Tmp->db);
+		$this->chain = array(basename(DEFAULT_LANGUAGE_FILE, '.json'));
+		if (!empty($current['language-data']['parent'])) {
+			$this->chain[] = $current['language-data']['parent'];
 		}
+		$this->chain[] = $currentLanguage;
+		$this->chain = array_values(array_unique($this->chain));
+
+		foreach (array_slice($this->chain, 0, -1) as $language) {
+			$filename = PATH_LANGUAGES.$language.'.json';
+			if (Sanitize::pathFile($filename)) {
+				$Tmp = new dbJSON($filename, false);
+				$this->db = array_merge($this->db, $Tmp->db);
+			}
+		}
+		$this->db = array_merge($this->db, $current);
 
 		// Language-data
 		$this->data = $this->db['language-data'];
@@ -109,6 +118,40 @@ class Language extends dbJSON {
 	public function add($array)
 	{
 		$this->db = array_merge($this->db, $array);
+	}
+
+	// Returns the plugin-data or theme-data and the words of a plugin or theme, English words only fill the keys missing in the dictionary
+	public function readExtension($directory)
+	{
+		$data = array();
+		$words = array();
+		foreach ($this->chain as $language) {
+			$filename = $directory.'languages'.DS.$language.'.json';
+			if (!Sanitize::pathFile($filename)) {
+				continue;
+			}
+			$file = json_decode(file_get_contents($filename), true);
+			if (!is_array($file)) {
+				continue;
+			}
+			foreach (array('plugin-data', 'theme-data') as $key) {
+				if (isset($file[$key]) && is_array($file[$key])) {
+					$data = array_merge($data, $file[$key]);
+				}
+				unset($file[$key]);
+			}
+			if ($language.'.json' === DEFAULT_LANGUAGE_FILE && count($this->chain) > 1) {
+				$file = array_diff_key($file, $this->db);
+			}
+			$words = array_merge($words, $file);
+		}
+		return array($data, $words);
+	}
+
+	// Text direction of the current language, rtl or ltr
+	public function direction()
+	{
+		return (isset($this->data['direction']) && $this->data['direction'] === 'rtl') ? 'rtl' : 'ltr';
 	}
 
 	// Returns an array with all dictionaries

@@ -2,6 +2,7 @@
     "language-data": {
         "native": "Deutsch (Österreich)",
         "english-name": "German (Austria)",
+        "parent": "de_DE",
         "locale": "de, de_AT",
         "last-update": "2020-03-24",
         "authors": [

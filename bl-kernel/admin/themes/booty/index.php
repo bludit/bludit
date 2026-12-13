@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-bs-theme="<?php echo $site->adminColorMode() === 'dark' ? 'dark' : 'light' ?>">
+<html lang="<?php echo Sanitize::html(str_replace('_', '-', $L->currentLanguage())) ?>" dir="<?php echo $L->direction() ?>" data-bs-theme="<?php echo $site->adminColorMode() === 'dark' ? 'dark' : 'light' ?>">
 <head>
 	<title><?php echo $layout['title'] ?></title>
 	<meta charset="<?php echo CHARSET ?>">
