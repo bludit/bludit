@@ -106,20 +106,9 @@ function buildPlugins()
 			continue;
 		}
 
-		// Check if the plugin is translated
-		$languageFilename = PATH_PLUGINS.$Plugin->directoryName().DS.'languages'.DS.$site->language().'.json';
-		if (!Sanitize::pathFile($languageFilename)) {
-			$languageFilename = PATH_PLUGINS.$Plugin->directoryName().DS.'languages'.DS.DEFAULT_LANGUAGE_FILE;
-		}
+		list($pluginData, $words) = $L->readExtension(PATH_PLUGINS.$Plugin->directoryName().DS);
 
-		// The language file is read defensively, a plugin with a missing or invalid
-		// language file is discarded instead of breaking the whole site
-		$database = false;
-		if (file_exists($languageFilename)) {
-			$database = json_decode(file_get_contents($languageFilename), true);
-		}
-
-		if (!isset($database['plugin-data']['name']) || !isset($database['plugin-data']['description'])) {
+		if (!isset($pluginData['name']) || !isset($pluginData['description'])) {
 			Log::set('Plugin ' . $Plugin->directoryName() . LOG_SEP . 'The language file is missing or invalid, the plugin is not loaded.', LOG_TYPE_ERROR);
 			continue;
 		}
@@ -131,16 +120,9 @@ function buildPlugins()
 			continue;
 		}
 
-		// Set name and description from the language file
-		$Plugin->setMetadata('name',$database['plugin-data']['name']);
-		$Plugin->setMetadata('description',$database['plugin-data']['description']);
-
-		// Remove name and description from the language file loaded and add new words if there are
-		// This function overwrite the key=>value
-		unset($database['plugin-data']);
-		if (!empty($database)) {
-			$L->add($database);
-		}
+		$Plugin->setMetadata('name', $pluginData['name']);
+		$Plugin->setMetadata('description', $pluginData['description']);
+		$L->add($words);
 
 		// $plugins['all'] Array with all plugins, installed and not installed
 		$plugins['all'][$pluginClass] = $Plugin;

@@ -61,6 +61,12 @@ class Theme
 		return $language->currentLanguageShortVersion();
 	}
 
+	public static function direction()
+	{
+		global $language;
+		return $language->direction();
+	}
+
 	public static function rssUrl()
 	{
 		if (pluginActivated('pluginRSS')) {

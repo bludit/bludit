@@ -72,6 +72,7 @@ class HtmlTemplate
 			'site.logo' => $value('$site->logo()', 'Logo URL'),
 			'site.url' => $value('Theme::siteUrl()', 'Home URL'),
 			'site.lang' => $value('Theme::lang()', 'Language code for <html lang>'),
+			'site.dir' => $value('Theme::direction()', 'Text direction for <html dir>, rtl or ltr'),
 			'site.rss' => $value('Theme::rssUrl()', 'RSS URL, empty if the RSS plugin is disabled'),
 
 			// Blocks
