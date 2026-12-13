@@ -89,8 +89,10 @@
 			lastContent = content;
 
 			var text = content.replace(/<[^<>]*>/g, " ").replace(/&nbsp;/g, " ");
-			// Chinese and Japanese are written without spaces, each character counts as one
-			var words = (text.match(/[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]|[^\s\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]+/g) || []).length;
+			// Chinese and Japanese are written without spaces, each character counts as one, punctuation does not count
+			var words = (text.match(/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\u30fc]|[^\s\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\u30fc]+/gu) || []).filter(function(token) {
+				return !/^[\p{P}\p{S}]+$/u.test(token);
+			}).length;
 			var category = (words == 1 || !pluralRules) ? (words == 1 ? "one" : "other") : pluralRules.select(words);
 			var textWords = textWordForms[category] || textWordForms.other;
 			var minutes = Math.max(1, Math.round(words / 200));
