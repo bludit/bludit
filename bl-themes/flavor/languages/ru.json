@@ -3,18 +3,13 @@
 		"name": "Flavor",
 		"description": "Простая и понятная тема для блога, созданная на основе Tailwind CSS. Имеет центрированный макет, элегантную типографику с использованием Inter font и прелестные изумрудные акценты."
 	},
-	"Read more": "Читать далее",
-	"Reading time": "Время чтения",
+	"read-more": "Читать далее",
+	"reading-time": "Время чтения",
 	"read": "читать",
-	"Back to home": "На главную",
-	"Previous": "Предыдущая",
-	"Next": "Следующая",
-	"Blog": "Blog",
-	"Tag": "Tag",
-	"Category": "Category",
-	"No pages found": "No pages found",
-	"Page not found": "Page not found",
-	"The page you are looking for does not exist or has been moved.": "The page you are looking for does not exist or has been moved.",
-	"In this section": "In this section",
-	"Social links": "Social links"
+	"back-to-home": "На главную",
+	"previous": "Предыдущая",
+	"next": "Следующая",
+	"the-page-you-are-looking-for-does-not-exist-or-has-been-moved": "The page you are looking for does not exist or has been moved.",
+	"in-this-section": "In this section",
+	"social-links": "Social links"
 }

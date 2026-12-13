@@ -9,5 +9,8 @@
   "absolute": "Absolute",
   "change-the-date-format-for-the-main-page": "Change the date format for the main page.",
   "show-tags": "Show tags",
-  "show-tags-in-the-main-page-for-each-article": "Show tags on the main page for each article."
+  "show-tags-in-the-main-page-for-each-article": "Show tags on the main page for each article.",
+  "google-fonts": "Google Fonts",
+  "show-post-information": "Show post information",
+  "no-show": "Hidden"
 }

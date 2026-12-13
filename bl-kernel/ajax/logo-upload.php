@@ -16,7 +16,7 @@ if (!checkRole(array('admin'), false)) {
 }
 
 if (!isset($_FILES['inputFile'])) {
-	ajaxResponse(1, 'Error trying to upload the site logo.');
+	ajaxResponse(1, $L->g('Error uploading the image.'));
 }
 
 // Check path traversal on $filename
@@ -37,7 +37,7 @@ if (strpos($_FILES['inputFile']['name'], '.') === 0) {
 $fileExtension = Filesystem::extension($_FILES['inputFile']['name']);
 $fileExtension = Text::lowercase($fileExtension);
 if (!in_array($fileExtension, $GLOBALS['ALLOWED_IMG_EXTENSION'])) {
-	$message = $L->g('File type is not supported. Allowed types:') . ' ' . implode(', ', $GLOBALS['ALLOWED_IMG_EXTENSION']);
+	$message = $L->g('file-type-is-not-supported') . ' ' . implode(', ', $GLOBALS['ALLOWED_IMG_EXTENSION']);
 	Log::set($message, LOG_TYPE_ERROR);
 	ajaxResponse(1, $message);
 }
@@ -46,7 +46,7 @@ if (!in_array($fileExtension, $GLOBALS['ALLOWED_IMG_EXTENSION'])) {
 $fileMimeType = Filesystem::mimeType($_FILES['inputFile']['tmp_name']);
 if ($fileMimeType !== false) {
 	if (!in_array($fileMimeType, $GLOBALS['ALLOWED_IMG_MIMETYPES'])) {
-		$message = $L->g('File mime type is not supported. Allowed types:') . ' ' . implode(', ', $GLOBALS['ALLOWED_IMG_MIMETYPES']);
+		$message = $L->g('file-mime-type-is-not-supported') . ' ' . implode(', ', $GLOBALS['ALLOWED_IMG_MIMETYPES']);
 		Log::set($message, LOG_TYPE_ERROR);
 		ajaxResponse(1, $message);
 	}

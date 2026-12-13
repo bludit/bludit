@@ -120,7 +120,7 @@ echo 'var mediaTexts = '.json_encode(array(
 	'urlCopied' => $L->g('url-copied'),
 	'copyFailed' => $L->g('copy-url-failed'),
 	'replaceSameType' => $L->g('replace-image-same-type'),
-	'fileTypeNotSupported' => $L->g('File type is not supported. Allowed types:').' '.implode(', ', $GLOBALS['ALLOWED_IMG_EXTENSION']),
+	'fileTypeNotSupported' => $L->g('file-type-is-not-supported').' '.implode(', ', $GLOBALS['ALLOWED_IMG_EXTENSION']),
 	'maxFileSize' => $L->g('Maximum load file size allowed:').' '.ini_get('upload_max_filesize'),
 	'requestError' => $L->g('request-error'),
 ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES).';'.PHP_EOL;

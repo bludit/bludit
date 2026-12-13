@@ -30,7 +30,7 @@ if (Text::stringContains($username, DS, false)) {
 $filename = User::profilePictureFilename($username);
 if (Sanitize::pathFile(PATH_UPLOADS_PROFILES.$filename)) {
 	if (!Filesystem::rmfile(PATH_UPLOADS_PROFILES.$filename)) {
-		ajaxResponse(1, 'Error deleting the profile picture.');
+		ajaxResponse(1, $L->g('Error deleting the image.'));
 	}
 }
 

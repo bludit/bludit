@@ -23,7 +23,7 @@ if ($filename === false || $filename === '') {
 }
 
 if (!isset($_FILES['image']) || !isset($_FILES['image']['error'])) {
-	ajaxResponse(1, 'No image was uploaded.');
+	ajaxResponse(1, $L->g('No image was uploaded.'));
 }
 
 if ($_FILES['image']['error'] != 0) {
@@ -52,24 +52,24 @@ if (IMAGE_RESTRICT) {
 }
 
 if (!Sanitize::pathFile($imageDirectory, $filename) || !is_file($imageDirectory . $filename)) {
-	ajaxResponse(1, 'The image does not exist.');
+	ajaxResponse(1, $L->g('The image does not exist.'));
 }
 
 // The replacement keeps the filename, so it must have the same extension.
 $targetExtension = Text::lowercase(Filesystem::extension($filename));
 $fileExtension = Text::lowercase(Filesystem::extension($_FILES['image']['name']));
 if (!in_array($targetExtension, $GLOBALS['ALLOWED_IMG_EXTENSION'])) {
-	$message = $L->g('File type is not supported. Allowed types:') . ' ' . implode(', ', $GLOBALS['ALLOWED_IMG_EXTENSION']);
+	$message = $L->g('file-type-is-not-supported') . ' ' . implode(', ', $GLOBALS['ALLOWED_IMG_EXTENSION']);
 	ajaxResponse(1, $message);
 }
 if ($fileExtension !== $targetExtension) {
-	ajaxResponse(1, 'The replacement must be a .' . $targetExtension . ' file.');
+	ajaxResponse(1, sprintf($L->g('The new image must be a %s file.'), '.' . $targetExtension));
 }
 
 // Check the MIME type of the uploaded file
 $fileMimeType = Filesystem::mimeType($_FILES['image']['tmp_name']);
 if ($fileMimeType === false || !in_array($fileMimeType, $GLOBALS['ALLOWED_IMG_MIMETYPES'])) {
-	$message = $L->g('File mime type is not supported. Allowed types:') . ' ' . implode(', ', $GLOBALS['ALLOWED_IMG_MIMETYPES']);
+	$message = $L->g('file-mime-type-is-not-supported') . ' ' . implode(', ', $GLOBALS['ALLOWED_IMG_MIMETYPES']);
 	Log::set($message, LOG_TYPE_ERROR);
 	ajaxResponse(1, $message);
 }

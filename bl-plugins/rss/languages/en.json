@@ -5,5 +5,6 @@
 		"description": "This plugin generates an RSS feed of your site.<br>The feed has the URL https://example.com/rss.xml"
 	},
 	"amount-of-items-to-show-on-the-feed": "Amount of items to show on the feed.",
-	"rss-url": "RSS URL"
+	"rss-url": "RSS URL",
+	"amount-of-items": "Number of items"
 }

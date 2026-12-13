@@ -37,7 +37,7 @@ if (IMAGE_RESTRICT) {
 
 // The metadata can only be saved for files that exist in the page directory
 if (!Sanitize::pathFile($imagePath, $filename) || !is_file($imagePath.$filename)) {
-	ajaxResponse(1, 'The image does not exist.');
+	ajaxResponse(1, $L->g('The image does not exist.'));
 }
 
 // Alt text is plain text. Remove tags and control characters, and keep it at
@@ -53,7 +53,7 @@ $metadata = mediaManagerMetadataGet($uuid, $filename);
 $metadata['alt'] = $alt;
 
 if (!mediaManagerMetadataSave($uuid, $filename, $metadata)) {
-	ajaxResponse(1, 'Error saving the image metadata.');
+	ajaxResponse(1, $L->g('Error saving the image details.'));
 }
 
 ajaxResponse(0, 'Image metadata saved.', array(

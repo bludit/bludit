@@ -127,7 +127,7 @@ echo Bootstrap::formInputHidden(array(
 					<button id="jsbuttonRemovePicture" type="button" class="btn btn-secondary w-100 mt-3 mb-3<?php echo $user->profilePicture() ? '' : ' d-none' ?>"><?php $L->p('Remove profile picture'); ?></button>
 				</div>
 				<div class="col-lg-8 col-sm-12 p-0 text-center">
-					<img id="jsprofilePicturePreview" class="img-fluid img-thumbnail" alt="Profile picture preview" src="<?php echo ($user->profilePicture() ? $user->profilePicture() . '?version=' . time() : HTML_PATH_CORE_IMG . 'default.svg') ?>" />
+					<img id="jsprofilePicturePreview" class="img-fluid img-thumbnail" alt="<?php $L->p('Profile picture') ?>" src="<?php echo ($user->profilePicture() ? $user->profilePicture() . '?version=' . time() : HTML_PATH_CORE_IMG . 'default.svg') ?>" />
 				</div>
 			</div>
 		</div>
