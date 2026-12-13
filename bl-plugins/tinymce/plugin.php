@@ -10,8 +10,7 @@ class pluginTinymce extends Plugin
 
 	// Bludit languages whose TinyMCE language file has a different name
 	private $languageMap = array(
-		'ar_MA' => 'ar',
-		'gr' => 'el'
+		'ar_MA' => 'ar'
 	);
 
 	public function init()
