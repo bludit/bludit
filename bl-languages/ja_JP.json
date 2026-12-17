@@ -284,7 +284,7 @@
     "new-content-created": "新規コンテンツを作成しました",
     "content-edited": "コンテンツを編集しました",
     "content-deleted": "コンテンツを削除しました",
-    "The operation was cancelled by a plugin": "プラグインによって操作がキャンセルされました",
+    "the-operation-was-cancelled-by-a-plugin": "プラグインによって操作がキャンセルされました",
     "undefined": "未定義",
     "create-new-content-for-your-site": "サイトのコンテンツを作成する",
     "order-items-by": "並び順：",
