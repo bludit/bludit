@@ -4,6 +4,10 @@ class Pages extends dbJSON
 {
 
 	protected $parentKeyList = array();
+
+	// Top level paths taken by the admin panel and the core plugins, a page
+	// with one of these keys would be unreachable
+	protected $reservedKeys = array(ADMIN_URI_FILTER, 'api', 'mcp', 'oauth');
 	protected $dbFields = array(
 		'title' => '',
 		'description' => '',
@@ -831,7 +835,7 @@ class Pages extends dbJSON
 
 		if ($newKey !== $oldKey) {
 			// Verify if the key is already been used
-			if (isset($this->db[$newKey])) {
+			if (isset($this->db[$newKey]) || in_array($newKey, $this->reservedKeys, true)) {
 				$i = 0;
 				while (isset($this->db[$newKey . '-' . $i])) {
 					$i++;
