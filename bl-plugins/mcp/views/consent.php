@@ -104,7 +104,7 @@ $invalidRequest = isset($invalidRequest) && $invalidRequest;
 		<div class="alert alert-danger" role="alert"><?php echo $h($error) ?></div>
 		<?php endif; ?>
 
-		<form method="post" action="<?php echo DOMAIN_BASE . 'oauth/authorize' ?>">
+		<form method="post" action="<?php echo DOMAIN_BASE . 'mcp/authorize' ?>">
 			<input type="hidden" name="tokenCSRF" value="<?php echo $h($tokenCSRF) ?>">
 			<?php foreach ($params as $key => $value): ?>
 			<input type="hidden" name="<?php echo $h($key) ?>" value="<?php echo $h($value) ?>">

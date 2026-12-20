@@ -280,9 +280,9 @@ class McpOAuth
 		self::preflight();
 		$metadata = array(
 			'issuer' => $this->issuer(),
-			'authorization_endpoint' => DOMAIN_BASE . 'oauth/authorize',
-			'token_endpoint' => DOMAIN_BASE . 'oauth/token',
-			'registration_endpoint' => DOMAIN_BASE . 'oauth/register',
+			'authorization_endpoint' => DOMAIN_BASE . 'mcp/authorize',
+			'token_endpoint' => DOMAIN_BASE . 'mcp/token',
+			'registration_endpoint' => DOMAIN_BASE . 'mcp/register',
 			'response_types_supported' => array('code'),
 			'response_modes_supported' => array('query'),
 			'grant_types_supported' => array('authorization_code', 'refresh_token'),
@@ -295,7 +295,7 @@ class McpOAuth
 		// Fields the OpenID discovery format requires. No ID tokens are issued,
 		// the clients only use the OAuth endpoints, the key set is empty.
 		if ($openID) {
-			$metadata['jwks_uri'] = DOMAIN_BASE . 'oauth/jwks';
+			$metadata['jwks_uri'] = DOMAIN_BASE . 'mcp/jwks';
 			$metadata['subject_types_supported'] = array('public');
 			$metadata['id_token_signing_alg_values_supported'] = array('RS256');
 		}

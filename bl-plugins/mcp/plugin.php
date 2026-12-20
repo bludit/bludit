@@ -16,9 +16,9 @@ require_once(dirname(__FILE__) . DS . 'server.class.php');
  |   .well-known/oauth-protected-resource[/mcp]	RFC 9728
  |   .well-known/oauth-authorization-server		RFC 8414
  |   .well-known/openid-configuration		Same metadata, for sites on a subdirectory
- |   oauth/register				RFC 7591
- |   oauth/authorize				Login and consent page
- |   oauth/token
+ |   mcp/register				RFC 7591
+ |   mcp/authorize				Login and consent page
+ |   mcp/token
  */
 class pluginMCP extends Plugin
 {
@@ -72,16 +72,16 @@ class pluginMCP extends Plugin
 			case '.well-known/openid-configuration':
 				$this->oauth()->authorizationServerMetadata(true);
 				break;
-			case 'oauth/jwks':
+			case 'mcp/jwks':
 				$this->oauth()->jwks();
 				break;
-			case 'oauth/register':
+			case 'mcp/register':
 				$this->oauth()->register();
 				break;
-			case 'oauth/authorize':
+			case 'mcp/authorize':
 				$this->oauth()->authorize();
 				break;
-			case 'oauth/token':
+			case 'mcp/token':
 				$this->oauth()->token();
 				break;
 		}
