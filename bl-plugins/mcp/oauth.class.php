@@ -75,6 +75,15 @@ class McpOAuth
 		return $this->dbJSON->save();
 	}
 
+	// Nothing is acknowledged to the app before it is stored, a client ID,
+	// code or token the next request can't find is worse than an error
+	private function commit()
+	{
+		if (!$this->save()) {
+			self::oauthError(500, 'server_error', 'The database could not be saved.');
+		}
+	}
+
 	// Removes what is expired, the codes, the grants the app stopped refreshing
 	// and the apps registered but never allowed by a user
 	private function prune()
@@ -139,6 +148,18 @@ class McpOAuth
 		global $users;
 		$userDB = $users->getUserDB($username);
 		if ($userDB === false || $userDB['password'] === '!') {
+			return false;
+		}
+		return $userDB;
+	}
+
+	// The user of a code or grant, only while it is the same account that
+	// allowed the access. A user deleted and created again with the same
+	// username has another registration date and has to allow it again.
+	private function grantUser($grant)
+	{
+		$userDB = $this->activeUser($grant['username']);
+		if ($userDB === false || !isset($grant['registered']) || $grant['registered'] !== $userDB['registered']) {
 			return false;
 		}
 		return $userDB;
@@ -348,7 +369,7 @@ class McpOAuth
 			'redirectURIs' => $redirectURIs,
 			'created' => $now
 		);
-		$this->save();
+		$this->commit();
 
 		Log::set(__METHOD__ . LOG_SEP . 'MCP client registered: ' . $name);
 
@@ -457,11 +478,12 @@ class McpOAuth
 		$db['codes'][self::hash($code)] = array(
 			'clientId' => $params['client_id'],
 			'username' => $username,
+			'registered' => $this->activeUser($username)['registered'],
 			'redirectURI' => $params['redirect_uri'],
 			'codeChallenge' => $params['code_challenge'],
 			'expires' => time() + self::CODE_TTL
 		);
-		$this->save();
+		$this->commit();
 
 		Log::set(__METHOD__ . LOG_SEP . 'MCP access allowed by ' . $username . ' for ' . $client['name']);
 
@@ -542,7 +564,7 @@ class McpOAuth
 		// The code is used once, even if the request fails
 		$code = $db['codes'][$hash];
 		unset($db['codes'][$hash]);
-		$this->save();
+		$this->commit();
 
 		if ($code['expires'] < time()) {
 			self::oauthError(400, 'invalid_grant', 'The code expired.');
@@ -568,7 +590,7 @@ class McpOAuth
 			self::oauthError(400, 'invalid_grant', 'The code_verifier does not match.');
 		}
 
-		if ($this->activeUser($code['username']) === false) {
+		if ($this->grantUser($code) === false) {
 			self::oauthError(400, 'invalid_grant', 'The user does not exist or is disabled.');
 		}
 
@@ -576,6 +598,7 @@ class McpOAuth
 		$db['grants'][$grantId] = array(
 			'clientId' => $clientId,
 			'username' => $code['username'],
+			'registered' => $code['registered'],
 			'resource' => $this->resource(),
 			'created' => time()
 		);
@@ -592,6 +615,14 @@ class McpOAuth
 				$grantId = $id;
 				break;
 			}
+			// A refresh token already used, someone has a copy of it. The
+			// grant is revoked, the app has to ask the user again (RFC 9700).
+			if (isset($grant['previousRefresh']) && hash_equals($grant['previousRefresh'], $hash)) {
+				unset($db['grants'][$id]);
+				$this->commit();
+				Log::set(__METHOD__ . LOG_SEP . 'MCP refresh token reused, access revoked for ' . $grant['username']);
+				self::oauthError(400, 'invalid_grant', 'The refresh token was already used, the access was revoked.');
+			}
 		}
 
 		if ($grantId === false || $db['grants'][$grantId]['refreshExpires'] < time()) {
@@ -600,10 +631,16 @@ class McpOAuth
 		if (!hash_equals($db['grants'][$grantId]['clientId'], $clientId)) {
 			self::oauthError(400, 'invalid_grant', 'The refresh token was issued to another client.');
 		}
-		if ($this->activeUser($db['grants'][$grantId]['username']) === false) {
+		if ($this->grantUser($db['grants'][$grantId]) === false) {
 			unset($db['grants'][$grantId]);
-			$this->save();
+			$this->commit();
 			self::oauthError(400, 'invalid_grant', 'The user does not exist or is disabled.');
+		}
+		// Granted for the previous URL of the site, the app has to connect again
+		if ($db['grants'][$grantId]['resource'] !== $this->resource()) {
+			unset($db['grants'][$grantId]);
+			$this->commit();
+			self::oauthError(400, 'invalid_grant', 'The URL of the site changed, connect the app again.');
 		}
 
 		$this->issueTokens($grantId);
@@ -618,12 +655,15 @@ class McpOAuth
 		$refreshToken = self::randomToken();
 		$now = time();
 
+		if (isset($db['grants'][$grantId]['refresh'])) {
+			$db['grants'][$grantId]['previousRefresh'] = $db['grants'][$grantId]['refresh'];
+		}
 		$db['grants'][$grantId]['access'] = self::hash($accessToken);
 		$db['grants'][$grantId]['accessExpires'] = $now + self::ACCESS_TOKEN_TTL;
 		$db['grants'][$grantId]['refresh'] = self::hash($refreshToken);
 		$db['grants'][$grantId]['refreshExpires'] = $now + self::REFRESH_TOKEN_TTL;
 		$db['grants'][$grantId]['lastActive'] = $now;
-		$this->save();
+		$this->commit();
 
 		self::json(200, array(
 			'access_token' => $accessToken,
@@ -651,7 +691,7 @@ class McpOAuth
 			if ($grant['accessExpires'] < time() || $grant['resource'] !== $this->resource()) {
 				return false;
 			}
-			$userDB = $this->activeUser($grant['username']);
+			$userDB = $this->grantUser($grant);
 			if ($userDB === false) {
 				return false;
 			}

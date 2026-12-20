@@ -553,8 +553,17 @@ class McpServer
 		}
 
 		$fields = $this->pageArgs($args);
+		// The tools send only the fields to change, the core treats a missing
+		// parent as no parent and would move the page to the root
+		if (!array_key_exists('parent', $fields)) {
+			$fields['parent'] = $page->parentKey();
+		}
 		if (!empty($fields['parent']) && !$pages->exists($fields['parent'])) {
 			return 'The parent page does not exist.';
+		}
+		// The core keeps the current content when it is empty
+		if (array_key_exists('content', $fields) && $fields['content'] === '') {
+			return 'The content can not be empty. Omit content to keep the current content.';
 		}
 		$fields['key'] = $page->key();
 
