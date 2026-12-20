@@ -8,7 +8,7 @@
 // Functions
 // ============================================================================
 
-// Pages that send the user to log in, like the authorization of an AI app,
+// Pages that send the user to log in, like the authorization of an MCP client,
 // keep their URL in the session to get the user back after the login
 function redirectAfterLogin()
 {

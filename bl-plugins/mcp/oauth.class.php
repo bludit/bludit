@@ -3,7 +3,7 @@
 /*
  | OAuth 2.1 authorization server for the MCP endpoint
  |
- | The AI app registers itself (RFC 7591), sends the user to the authorization
+ | The MCP client registers itself (RFC 7591), sends the user to the authorization
  | page, the user logs in with the Bludit account and allows the access, and the
  | app gets an access token bound to that user. The token carries the role of
  | the user, nothing else to configure.

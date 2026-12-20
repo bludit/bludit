@@ -4,9 +4,9 @@ require_once(dirname(__FILE__) . DS . 'oauth.class.php');
 require_once(dirname(__FILE__) . DS . 'server.class.php');
 
 /*
- | AI apps (MCP)
+ | MCP
  |
- | Serves an MCP endpoint on <site>/mcp. The user pastes the URL in the AI app
+ | Serves an MCP endpoint on <site>/mcp. The user pastes the URL in the MCP client
  | (Claude, ChatGPT, Cursor, Claude Code...), the app opens a Bludit page where
  | the user logs in and allows the access, and the app can manage the content
  | with the permissions of that user. No tokens to copy.
@@ -108,7 +108,7 @@ class pluginMCP extends Plugin
 	public function adminSidebar()
 	{
 		global $L;
-		return '<a class="nav-link" href="' . $this->adminURL() . '"><span class="fa fa-plug"></span>' . $L->get('ai-apps') . '</a>';
+		return '<a class="nav-link" href="' . $this->adminURL() . '"><span class="fa fa-plug"></span>' . $L->get('mcp') . '</a>';
 	}
 
 	// Revoke, the CSRF token is validated by the admin panel for every POST
@@ -138,7 +138,7 @@ class pluginMCP extends Plugin
 		$mcpURL = $this->oauth()->resource();
 		$connections = $this->oauth()->connections($isAdmin ? false : $login->username());
 
-		$html = Bootstrap::pageTitle(array('title' => $L->get('ai-apps'), 'icon' => 'plug'));
+		$html = Bootstrap::pageTitle(array('title' => $L->get('mcp'), 'icon' => 'plug'));
 
 		// Connection URL
 		$html .= '

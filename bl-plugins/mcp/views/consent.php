@@ -1,6 +1,6 @@
 <?php defined('BLUDIT') or die('Bludit CMS.');
 
-// Authorization page of the AI apps, the same look as the login of the admin panel
+// Authorization page of the MCP clients, the same look as the login of the admin panel
 // Variables: $site, $L, and when the request is valid $client, $params, $username,
 // $role, $redirectHost, $tokenCSRF and $error
 
