@@ -415,6 +415,8 @@ class McpOAuth
 		}
 		$client = $db['clients'][$params['client_id']];
 
+		// Optional when the app has only one, then the token request can omit it too
+		$params['redirect_uri_sent'] = ($params['redirect_uri'] !== '');
 		if ($params['redirect_uri'] === '' && count($client['redirectURIs']) === 1) {
 			$params['redirect_uri'] = $client['redirectURIs'][0];
 		}
@@ -480,6 +482,7 @@ class McpOAuth
 			'username' => $username,
 			'registered' => $this->activeUser($username)['registered'],
 			'redirectURI' => $params['redirect_uri'],
+			'redirectURISent' => $params['redirect_uri_sent'],
 			'codeChallenge' => $params['code_challenge'],
 			'expires' => time() + self::CODE_TTL
 		);
@@ -573,7 +576,9 @@ class McpOAuth
 			self::oauthError(400, 'invalid_grant', 'The code was issued to another client.');
 		}
 		$redirectURI = self::input($inputs, 'redirect_uri');
-		if ($redirectURI !== '' && $redirectURI !== $code['redirectURI']) {
+		// Sent on the authorization, the same value is required (RFC 6749 4.1.3)
+		$required = !isset($code['redirectURISent']) || $code['redirectURISent'];
+		if (($redirectURI !== '' || $required) && $redirectURI !== $code['redirectURI']) {
 			self::oauthError(400, 'invalid_grant', 'The redirect_uri does not match.');
 		}
 		if (!$this->isValidResource(self::input($inputs, 'resource'))) {
