@@ -88,9 +88,7 @@ $invalidRequest = isset($invalidRequest) && $invalidRequest;
 		<p class="mb-0"><?php echo $h($L->get('it-will-be-able-to')) ?></p>
 		<div class="permissions">
 		<?php
-		if ($username === '') {
-			echo $h($L->get('log-in-to-continue'));
-		} elseif (in_array($role, array('admin', 'editor', 'author'), true)) {
+		if (in_array($role, array('admin', 'editor', 'author'), true)) {
 			echo $h($L->get('role-' . $role));
 		} else {
 			echo $h($L->g('You do not have sufficient permissions'));
@@ -100,33 +98,17 @@ $invalidRequest = isset($invalidRequest) && $invalidRequest;
 
 		<p class="small"><?php echo str_replace('{host}', $h($redirectHost), $L->get('redirect-notice')) ?></p>
 
-		<?php if ($error !== ''): ?>
-		<div class="alert alert-danger" role="alert"><?php echo $h($error) ?></div>
-		<?php endif; ?>
-
 		<form method="post" action="<?php echo DOMAIN_BASE . 'mcp/authorize' ?>">
 			<input type="hidden" name="tokenCSRF" value="<?php echo $h($tokenCSRF) ?>">
 			<?php foreach ($params as $key => $value): ?>
 			<input type="hidden" name="<?php echo $h($key) ?>" value="<?php echo $h($value) ?>">
 			<?php endforeach; ?>
 
-			<?php if ($username === ''): ?>
-			<div class="mb-3">
-				<label class="form-label" for="jsusername"><?php echo $h($L->g('Username')) ?></label>
-				<input type="text" class="form-control" id="jsusername" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus required>
-			</div>
-			<div class="mb-3">
-				<label class="form-label" for="jspassword"><?php echo $h($L->g('Password')) ?></label>
-				<input type="password" class="form-control" id="jspassword" name="password" autocomplete="current-password" required>
-			</div>
-			<?php else: ?>
 			<p><?php echo str_replace('{user}', $h($username), $L->get('logged-in-as')) ?></p>
-			<?php endif; ?>
 
 			<div class="consent-buttons">
-				<!-- Allow goes first, Enter on the password field submits the first button -->
 				<button type="submit" name="allow" value="1" class="btn btn-primary"><?php echo $h($L->get('allow')) ?></button>
-				<button type="submit" name="deny" value="1" class="btn btn-outline-secondary" formnovalidate><?php echo $h($L->get('deny')) ?></button>
+				<button type="submit" name="deny" value="1" class="btn btn-outline-secondary"><?php echo $h($L->get('deny')) ?></button>
 			</div>
 		</form>
 

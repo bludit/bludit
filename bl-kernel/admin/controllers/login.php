@@ -8,6 +8,20 @@
 // Functions
 // ============================================================================
 
+// Pages that send the user to log in, like the authorization of an AI app,
+// keep their URL in the session to get the user back after the login
+function redirectAfterLogin()
+{
+	$url = Session::get('redirectAfterLogin');
+	if ($url !== false) {
+		Session::remove('redirectAfterLogin');
+		if (strpos($url, DOMAIN_BASE) === 0) {
+			Redirect::url($url, 302);
+		}
+	}
+	Redirect::page('dashboard');
+}
+
 function checkLogin($args)
 {
 	global $security;
@@ -29,7 +43,7 @@ function checkLogin($args)
 		if (isset($_GET['enableAPI'])) {
 			Redirect::page('api');
 		}
-		Redirect::page('dashboard');
+		redirectAfterLogin();
 		return true;
 	}
 
@@ -52,7 +66,7 @@ function checkRememberMe()
 
 	if ($login->verifyUserByRemember()) {
 		$security->generateTokenCSRF();
-		Redirect::page('dashboard');
+		redirectAfterLogin();
 		return true;
 	}
 

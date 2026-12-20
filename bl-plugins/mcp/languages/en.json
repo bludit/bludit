@@ -29,7 +29,6 @@
 	"role-editor": "all the content, as an editor",
 	"role-author": "your own content, as an author",
 	"redirect-notice": "After you allow it, you will be sent back to <b>{host}</b>.",
-	"log-in-to-continue": "Log in to continue.",
 	"logged-in-as": "Logged in as <b>{user}</b>.",
 	"allow": "Allow",
 	"deny": "Deny",

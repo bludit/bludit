@@ -412,15 +412,19 @@ class McpOAuth
 			$this->redirectError($params, 'invalid_target', 'The resource must be ' . $this->resource());
 		}
 
-		// The session is the same as the admin panel, a user already logged
-		// only has to allow the access
+		// The user logs in with the login form of the admin panel, the same
+		// brute force protection and remember me, and comes back here. The
+		// URL is kept in the session, never in a parameter that could point
+		// to another site.
 		$login = new Login();
-		$isLogged = $login->isLogged() || $login->verifyUserByRemember();
+		if (!$login->isLogged()) {
+			Session::set('redirectAfterLogin', DOMAIN_BASE . 'mcp/authorize?' . http_build_query($params));
+			Redirect::url(DOMAIN_ADMIN . 'login', 302);
+		}
 		if (empty($security->getTokenCSRF())) {
 			$security->generateTokenCSRF();
 		}
 
-		$error = '';
 		if ($isPost) {
 			$token = isset($_POST['tokenCSRF']) ? (string) $_POST['tokenCSRF'] : '';
 			if (!$security->validateTokenCSRF($token)) {
@@ -431,26 +435,14 @@ class McpOAuth
 				$this->redirectError($params, 'access_denied', 'The user denied the access.');
 			}
 
-			if (!$isLogged) {
-				if ($security->isBlocked()) {
-					$error = $L->g('IP address has been blocked') . ' ' . $L->g('Try again in a few minutes');
-				} elseif ($login->verifyUser(self::input($_POST, 'username'), isset($_POST['password']) ? (string) $_POST['password'] : '')) {
-					$security->generateTokenCSRF();
-					$isLogged = true;
-				} else {
-					$security->addToBlacklist();
-					$error = $L->g('Username or password incorrect');
-				}
-			}
-
 			// A user without a role that writes content can't connect an app
-			if ($isLogged && in_array($login->role(), array('admin', 'editor', 'author'), true) && $this->activeUser($login->username()) !== false) {
+			if (in_array($login->role(), array('admin', 'editor', 'author'), true) && $this->activeUser($login->username()) !== false) {
 				$this->issueCode($params, $login->username(), $client);
 			}
 		}
 
-		$username = $isLogged ? $login->username() : '';
-		$role = $isLogged ? $login->role() : '';
+		$username = $login->username();
+		$role = $login->role();
 		$redirectHost = self::redirectHost($params['redirect_uri']);
 		$tokenCSRF = $security->getTokenCSRF();
 		$plugin = $this->plugin;
