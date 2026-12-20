@@ -219,9 +219,11 @@ RewriteBase ' . HTML_PATH_ROOT . '
 RewriteRule ^bl-content/(databases|workspaces|pages|tmp)/.*$ - [R=404,L]
 
 # All URL process by index.php
+# The Authorization header is forwarded, by default Apache does not pass it to PHP,
+# the API and the MCP endpoint read the token from it
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.*) index.php [PT,L]
+RewriteRule ^(.*) index.php [PT,L,E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
 </IfModule>';
 
@@ -297,7 +299,8 @@ function install($adminPassword, $timezone)
 		'sitemap',
 		'rss',
 		'search',
-		'version'
+		'version',
+		'mcp'
 	);
 	foreach ($pluginsToInstall as $plugin) {
 		if (!mkdir(PATH_PLUGINS_DATABASES . $plugin, DIR_PERMISSIONS, true)) {
@@ -680,6 +683,7 @@ function install($adminPassword, $timezone)
 			'cardType' => 'summary_large_image'
 		),
 		'sitemap' => array(),
+		'mcp' => array(),
 		'rss' => array(
 			'numberOfItems' => 5
 		),
