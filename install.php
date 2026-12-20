@@ -142,8 +142,8 @@ $localeFromHTTP = 'en_US';
 
 if (isset($_GET['language'])) {
 	$languageFromHTTP = Sanitize::html($_GET['language']);
-} else {
-	// Try to detect the language browser
+} elseif (!empty($_SERVER['HTTP_ACCEPT_LANGUAGE'])) {
+	// Try to detect the language browser, clients like curl send no header
 	$languageFromHTTP = substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2);
 
 	// Try to detect the locale
