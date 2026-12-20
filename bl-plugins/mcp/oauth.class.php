@@ -718,6 +718,10 @@ class McpOAuth
 			if ($username !== false && $grant['username'] !== $username) {
 				continue;
 			}
+			// The user was deleted or disabled, the tokens don't work anymore
+			if ($this->grantUser($grant) === false) {
+				continue;
+			}
 			$client = isset($db['clients'][$grant['clientId']]) ? $db['clients'][$grant['clientId']] : array('name' => '?', 'redirectURIs' => array(''));
 			$list[$id] = array(
 				'app' => $client['name'],

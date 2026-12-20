@@ -18,6 +18,16 @@ class McpServer
 	// Fields of a page the tools can write
 	const PAGE_FIELDS = array('title', 'content', 'description', 'type', 'slug', 'parent', 'category', 'tags', 'date', 'coverImage', 'template', 'position');
 
+	// Fields of the settings the tools can write, the ones of the settings
+	// page of the admin panel that don't break the URLs of the site
+	const SETTINGS_FIELDS = array('title', 'slogan', 'description', 'footer', 'itemsPerPage', 'language', 'timezone', 'theme', 'homepage', 'pageNotFound', 'dateFormat', 'timeFormat', 'orderBy', 'defaultContentStatus', 'emailFrom', 'twitter', 'facebook', 'instagram', 'github', 'gitlab', 'linkedin', 'youtube', 'mastodon', 'bluesky');
+
+	// Fields of a user the tools can write, the password and the tokens only
+	// from the admin panel, a token of an app can't take over the account
+	const USER_FIELDS = array('firstName', 'lastName', 'nickname', 'description', 'role', 'email', 'website', 'twitter', 'facebook', 'instagram', 'github', 'gitlab', 'linkedin', 'mastodon', 'youtube', 'bluesky');
+
+	const ROLES = array('admin', 'editor', 'author');
+
 	private $oauth;
 	private $username;
 	private $role;
@@ -71,6 +81,12 @@ class McpServer
 
 		// The functions that write content take the user from the session, this
 		// is the session of this request only, no cookie is sent
+		// Some functions of the core check the role with the global login, the
+		// admin panel creates it, the site doesn't. It starts the session, so
+		// it goes before the session is set.
+		if (!isset($GLOBALS['login'])) {
+			$GLOBALS['login'] = new Login();
+		}
 		$this->username = $user['username'];
 		$this->role = $user['role'];
 		Session::set('username', $this->username);
@@ -191,7 +207,33 @@ class McpServer
 	// TOOLS
 	// ------------------------------------------------------------------------
 
+	// Only the tools the role of the user can use, like the admin panel
 	private function tools()
+	{
+		$list = array();
+		foreach ($this->toolDefinitions() as $tool) {
+			if (isset($tool['roles'])) {
+				if (!in_array($this->role, $tool['roles'], true)) {
+					continue;
+				}
+				unset($tool['roles']);
+			}
+			$list[] = $tool;
+		}
+		return $list;
+	}
+
+	private function canUseTool($name)
+	{
+		foreach ($this->toolDefinitions() as $tool) {
+			if ($tool['name'] === $name) {
+				return !isset($tool['roles']) || in_array($this->role, $tool['roles'], true);
+			}
+		}
+		return false;
+	}
+
+	private function toolDefinitions()
 	{
 		$types = array('published', 'draft', 'static', 'sticky', 'scheduled');
 		$pageProperties = array(
@@ -219,6 +261,43 @@ class McpServer
 		$editProperties['slug']['description'] = 'New URL of the page, the key of the page changes with it.';
 
 		$readOnly = array('readOnlyHint' => true, 'openWorldHint' => false);
+		$creates = array('readOnlyHint' => false, 'destructiveHint' => false, 'openWorldHint' => false);
+		$edits = array('readOnlyHint' => false, 'destructiveHint' => true, 'idempotentHint' => true, 'openWorldHint' => false);
+		$deletes = array('readOnlyHint' => false, 'destructiveHint' => true, 'openWorldHint' => false);
+		$noArgs = array('type' => 'object', 'properties' => new stdClass());
+		$keyArg = function ($description) {
+			return array(
+				'type' => 'object',
+				'properties' => array('key' => array('type' => 'string', 'description' => $description)),
+				'required' => array('key')
+			);
+		};
+
+		$userProperties = array();
+		foreach (self::USER_FIELDS as $field) {
+			$userProperties[$field] = array('type' => 'string');
+		}
+		$userProperties['role'] = array('type' => 'string', 'enum' => self::ROLES, 'description' => 'admin, editor (all the content) or author (only its own content).');
+		$userProperties['nickname']['description'] = 'Name shown as the author of the pages.';
+
+		$settingsProperties = array();
+		foreach (self::SETTINGS_FIELDS as $field) {
+			$settingsProperties[$field] = array('type' => 'string');
+		}
+		$settingsProperties['itemsPerPage'] = array('type' => 'integer', 'minimum' => 1, 'description' => 'Pages per page of the blog.');
+		$settingsProperties['language']['description'] = 'Language of the site, a file of bl-languages without .json, for example en or es.';
+		$settingsProperties['timezone']['description'] = 'PHP timezone, for example America/Argentina/Buenos_Aires.';
+		$settingsProperties['theme']['description'] = 'Directory of the theme to activate, see get_settings themes.';
+		$settingsProperties['homepage']['description'] = 'Key of the page shown as the homepage, empty for the blog.';
+		$settingsProperties['pageNotFound']['description'] = 'Key of the page shown when a page is not found, empty for the default.';
+		$settingsProperties['dateFormat']['description'] = 'PHP date format, for example F j, Y.';
+		$settingsProperties['orderBy'] = array('type' => 'string', 'enum' => array('date', 'position'), 'description' => 'Order of the pages of the blog.');
+		$settingsProperties['defaultContentStatus'] = array('type' => 'string', 'enum' => array('published', 'draft'), 'description' => 'Default status of new pages on the admin panel.');
+
+		$templateFiles = array();
+		foreach (HtmlTemplate::FILES as $file => $description) {
+			$templateFiles[$file] = array('type' => 'string', 'description' => $description);
+		}
 
 		return array(
 			array(
@@ -236,6 +315,7 @@ class McpServer
 					'type' => 'object',
 					'properties' => array(
 						'type' => array('type' => 'string', 'enum' => array_merge($types, array('all')), 'description' => 'Type of the pages, default published.'),
+						'untagged' => array('type' => 'boolean', 'description' => 'Only the pages without tags.'),
 						'page' => array('type' => 'integer', 'minimum' => 1, 'description' => 'Page of the results, default 1.'),
 						'perPage' => array('type' => 'integer', 'minimum' => 1, 'maximum' => 100, 'description' => 'Results per page, default 20.')
 					)
@@ -291,8 +371,174 @@ class McpServer
 				'description' => 'List the tags with their keys and number of pages.',
 				'inputSchema' => array('type' => 'object', 'properties' => new stdClass()),
 				'annotations' => $readOnly
+			),
+			array(
+				'name' => 'get_tag',
+				'title' => 'Get a tag',
+				'description' => 'Get a tag and its pages, without the content.',
+				'inputSchema' => $keyArg('Key of the tag, see list_tags.'),
+				'annotations' => $readOnly
+			),
+			array(
+				'name' => 'get_category',
+				'title' => 'Get a category',
+				'description' => 'Get a category and its pages, without the content.',
+				'inputSchema' => $keyArg('Key of the category, see list_categories.'),
+				'annotations' => $readOnly
+			),
+			array(
+				'name' => 'create_category',
+				'roles' => array('admin'),
+				'title' => 'Create a category',
+				'description' => 'Create a category, the key is generated from the name.',
+				'inputSchema' => array(
+					'type' => 'object',
+					'properties' => array(
+						'name' => array('type' => 'string', 'description' => 'Name of the category.'),
+						'description' => array('type' => 'string', 'description' => 'Description of the category.')
+					),
+					'required' => array('name')
+				),
+				'annotations' => $creates
+			),
+			array(
+				'name' => 'edit_category',
+				'roles' => array('admin'),
+				'title' => 'Edit a category',
+				'description' => 'Edit a category. Send only the fields to change. The pages of the category follow a new key.',
+				'inputSchema' => array(
+					'type' => 'object',
+					'properties' => array(
+						'key' => array('type' => 'string', 'description' => 'Key of the category to edit.'),
+						'name' => array('type' => 'string', 'description' => 'New name.'),
+						'description' => array('type' => 'string', 'description' => 'New description.'),
+						'newKey' => array('type' => 'string', 'description' => 'New key, the URL of the category changes with it.')
+					),
+					'required' => array('key')
+				),
+				'annotations' => $edits
+			),
+			array(
+				'name' => 'delete_category',
+				'roles' => array('admin'),
+				'title' => 'Delete a category',
+				'description' => 'Delete a category, its pages stay without a category.',
+				'inputSchema' => $keyArg('Key of the category.'),
+				'annotations' => $deletes
+			),
+			array(
+				'name' => 'list_users',
+				'roles' => array('admin'),
+				'title' => 'List users',
+				'description' => 'List the users with their role and profile.',
+				'inputSchema' => $noArgs,
+				'annotations' => $readOnly
+			),
+			array(
+				'name' => 'get_user',
+				'title' => 'Get a user',
+				'description' => 'Get the profile of a user. Only administrators can get other users.',
+				'inputSchema' => array(
+					'type' => 'object',
+					'properties' => array('username' => array('type' => 'string', 'description' => 'Username, default the user the app acts as.'))
+				),
+				'annotations' => $readOnly
+			),
+			array(
+				'name' => 'create_user',
+				'roles' => array('admin'),
+				'title' => 'Create a user',
+				'description' => 'Create a user. Tell the user the password you set, it is needed to log in.',
+				'inputSchema' => array(
+					'type' => 'object',
+					'properties' => array_merge(
+						array(
+							'username' => array('type' => 'string', 'description' => 'Username, letters and numbers.'),
+							'password' => array('type' => 'string', 'minLength' => PASSWORD_LENGTH, 'description' => 'Password, at least ' . PASSWORD_LENGTH . ' characters.')
+						),
+						$userProperties
+					),
+					'required' => array('username', 'password')
+				),
+				'annotations' => $creates
+			),
+			array(
+				'name' => 'edit_user',
+				'title' => 'Edit a user',
+				'description' => 'Edit the profile of a user. Send only the fields to change. Only administrators can edit other users and roles. The password is changed only on the admin panel.',
+				'inputSchema' => array(
+					'type' => 'object',
+					'properties' => array_merge(
+						array('username' => array('type' => 'string', 'description' => 'Username, default the user the app acts as.')),
+						$userProperties
+					)
+				),
+				'annotations' => $edits
+			),
+			array(
+				'name' => 'delete_user',
+				'roles' => array('admin'),
+				'title' => 'Delete a user',
+				'description' => 'Delete a user. The pages of the user go to the user admin, unless deleteContent is true. The user admin can not be deleted.',
+				'inputSchema' => array(
+					'type' => 'object',
+					'properties' => array(
+						'username' => array('type' => 'string', 'description' => 'Username.'),
+						'deleteContent' => array('type' => 'boolean', 'description' => 'Delete the pages of the user too, default false.')
+					),
+					'required' => array('username')
+				),
+				'annotations' => $deletes
+			),
+			array(
+				'name' => 'get_settings',
+				'roles' => array('admin'),
+				'title' => 'Get the settings',
+				'description' => 'Get the settings of the site, the themes and the languages available.',
+				'inputSchema' => $noArgs,
+				'annotations' => $readOnly
+			),
+			array(
+				'name' => 'edit_settings',
+				'roles' => array('admin'),
+				'title' => 'Edit the settings',
+				'description' => 'Edit the settings of the site. Send only the fields to change.',
+				'inputSchema' => array('type' => 'object', 'properties' => $settingsProperties),
+				'annotations' => $edits
+			),
+			array(
+				'name' => 'get_template',
+				'roles' => array('admin'),
+				'title' => 'Get the template',
+				'description' => 'Get the HTML template of the Template theme, the way to redesign the site: the files, the placeholders they can use and guide, the instructions to build a theme. Call it before update_template and follow the guide. active says if the site uses the Template theme, if not ask the user before activating it with edit_settings theme template.',
+				'inputSchema' => $noArgs,
+				'annotations' => $readOnly
+			),
+			array(
+				'name' => 'update_template',
+				'roles' => array('admin'),
+				'title' => 'Update the template',
+				'description' => 'Save files of the HTML template of the Template theme. Send only the files to change, the others keep their content. {{ name }} prints a placeholder, {{#if name}} ... {{else}} ... {{/if}} and {{#if not name}} test one, only the placeholders of get_template are allowed and PHP is not. layout.html must contain {{ content }}. Nothing is saved if a file has an error, the message says the file and the line.',
+				'inputSchema' => array(
+					'type' => 'object',
+					'properties' => array(
+						'files' => array(
+							'type' => 'object',
+							'properties' => $templateFiles,
+							'additionalProperties' => false,
+							'description' => 'Name of the file and its full new content.'
+						)
+					),
+					'required' => array('files')
+				),
+				'annotations' => $edits
 			)
 		);
+	}
+
+	private function isAdmin()
+	{
+		return $this->role === 'admin';
 	}
 
 	private function callTool($params)
@@ -317,6 +563,42 @@ class McpServer
 				return $this->toolResult($this->listTaxonomy('categories'));
 			case 'list_tags':
 				return $this->toolResult($this->listTaxonomy('tags'));
+			case 'get_tag':
+				return $this->toolResult($this->getTaxonomy('tags', $args));
+			case 'get_category':
+				return $this->toolResult($this->getTaxonomy('categories', $args));
+		}
+
+		// The tools of the settings, categories, users and themes, only for
+		// the roles that have them on the admin panel
+		if (!$this->canUseTool($name)) {
+			return $this->toolError('Unknown tool: ' . $name);
+		}
+		switch ($name) {
+			case 'create_category':
+				return $this->toolResult($this->createCategory($args));
+			case 'edit_category':
+				return $this->toolResult($this->editCategory($args));
+			case 'delete_category':
+				return $this->toolResult($this->deleteCategory($args));
+			case 'list_users':
+				return $this->toolResult($this->listUsers());
+			case 'get_user':
+				return $this->toolResult($this->getUser($args));
+			case 'create_user':
+				return $this->toolResult($this->createUser($args));
+			case 'edit_user':
+				return $this->toolResult($this->editUser($args));
+			case 'delete_user':
+				return $this->toolResult($this->deleteUser($args));
+			case 'get_settings':
+				return $this->toolResult($this->getSettings());
+			case 'edit_settings':
+				return $this->toolResult($this->editSettings($args));
+			case 'get_template':
+				return $this->toolResult($this->getTemplate());
+			case 'update_template':
+				return $this->toolResult($this->updateTemplate($args));
 		}
 		return $this->toolError('Unknown tool: ' . $name);
 	}
@@ -423,18 +705,23 @@ class McpServer
 		$all = ($type === 'all');
 		$pageNumber = isset($args['page']) ? max(1, (int) $args['page']) : 1;
 		$perPage = isset($args['perPage']) ? min(100, max(1, (int) $args['perPage'])) : 20;
+		$untagged = !empty($args['untagged']);
 
 		$list = $pages->getList(1, -1, $all || $type === 'published', $all || $type === 'static', $all || $type === 'sticky', $all || $type === 'draft', $all || $type === 'scheduled');
 		if ($list === false) {
 			$list = array();
 		}
 
-		// Filter before paginating, an author doesn't see the drafts of others.
+		// Filter before paginating, an author doesn't see the drafts of others
+		// and the total counts only the pages without tags when asked.
 		// The index has the type and the author, the files of the pages are
 		// only read for the slice returned.
 		$visible = array();
 		foreach ($list as $key) {
 			$fields = $pages->db[$key];
+			if ($untagged && !empty($fields['tags'])) {
+				continue;
+			}
 			$public = in_array($fields['type'], array('published', 'static', 'sticky'), true);
 			$editable = in_array($this->role, array('admin', 'editor'), true)
 				|| ($this->role === 'author' && $fields['username'] === $this->username);
@@ -619,5 +906,370 @@ class McpServer
 			$list[] = $item;
 		}
 		return array($type => $list);
+	}
+
+	// The tag or category with its pages, the drafts only for who can edit them
+	private function getTaxonomy($type, $args)
+	{
+		$key = isset($args['key']) ? (string) $args['key'] : '';
+		try {
+			$item = ($type === 'tags') ? new Tag($key) : new Category($key);
+		} catch (Exception $e) {
+			return ($type === 'tags') ? 'Tag not found.' : 'Category not found.';
+		}
+
+		$data = $item->json(true);
+		$list = array();
+		foreach ($item->pages() as $pageKey) {
+			try {
+				$page = new Page($pageKey);
+				if ($this->canReadPage($page)) {
+					$list[] = $this->pageSummary($page);
+				}
+			} catch (Exception $e) {
+				// Continue
+			}
+		}
+		$data['pages'] = $list;
+		return $data;
+	}
+
+	private function categoryDetail($key)
+	{
+		try {
+			$category = new Category($key);
+			$data = $category->json(true);
+			$data['pages'] = count($data['pages']);
+			return $data;
+		} catch (Exception $e) {
+			return array('key' => $key);
+		}
+	}
+
+	private function createCategory($args)
+	{
+		global $categories;
+
+		$name = isset($args['name']) && is_string($args['name']) ? trim($args['name']) : '';
+		if ($name === '') {
+			return 'The name is required.';
+		}
+		$key = Text::cleanUrl($name);
+		if ($categories->exists($key)) {
+			return 'A category with the key ' . $key . ' already exists.';
+		}
+		$description = isset($args['description']) && is_string($args['description']) ? $args['description'] : '';
+		if (createCategory(array('name' => $name, 'description' => $description)) === false) {
+			return 'Error trying to create the category.';
+		}
+		return $this->categoryDetail($key);
+	}
+
+	private function editCategory($args)
+	{
+		global $categories;
+
+		$key = isset($args['key']) ? (string) $args['key'] : '';
+		try {
+			$category = new Category($key);
+		} catch (Exception $e) {
+			return 'Category not found.';
+		}
+
+		$name = isset($args['name']) && is_string($args['name']) && trim($args['name']) !== '' ? trim($args['name']) : $category->name();
+		$description = isset($args['description']) && is_string($args['description']) ? $args['description'] : $category->description();
+		// A key with a slash or other characters would be unreachable
+		$newKey = isset($args['newKey']) && is_string($args['newKey']) && $args['newKey'] !== '' ? Text::cleanUrl($args['newKey']) : $key;
+		if ($newKey === '') {
+			return 'The new key is not valid.';
+		}
+
+		$template = isset($categories->db[$key]['template']) ? $categories->db[$key]['template'] : '';
+		if (editCategory(array('oldKey' => $key, 'newKey' => $newKey, 'name' => $name, 'description' => $description, 'template' => $template)) === false) {
+			return 'Error trying to edit the category, the new key may already exist.';
+		}
+		return $this->categoryDetail($newKey);
+	}
+
+	private function deleteCategory($args)
+	{
+		$key = isset($args['key']) ? (string) $args['key'] : '';
+		try {
+			new Category($key);
+		} catch (Exception $e) {
+			return 'Category not found.';
+		}
+		if (!deleteCategory(array('oldKey' => $key))) {
+			return 'Error trying to delete the category.';
+		}
+		return array('deleted' => $key);
+	}
+
+	private function userDetail($username)
+	{
+		global $users;
+		try {
+			$user = new User($username);
+		} catch (Exception $e) {
+			return 'User not found.';
+		}
+		$data = $user->json(true);
+		$userDB = $users->getUserDB($username);
+		$data['role'] = $user->role();
+		$data['email'] = $user->email();
+		$data['enabled'] = $user->enabled();
+		$data['registered'] = $userDB['registered'];
+		return $data;
+	}
+
+	private function listUsers()
+	{
+		global $users;
+		$list = array();
+		foreach (array_keys($users->db) as $username) {
+			$user = $this->userDetail($username);
+			if (is_array($user)) {
+				$list[] = $user;
+			}
+		}
+		return array('users' => $list);
+	}
+
+	// The username of the arguments, the user the app acts as by default.
+	// FALSE when the user can't manage other users and asks for one.
+	private function targetUser($args)
+	{
+		$username = isset($args['username']) && is_string($args['username']) && $args['username'] !== '' ? $args['username'] : $this->username;
+		if ($username !== $this->username && !$this->isAdmin()) {
+			return false;
+		}
+		return $username;
+	}
+
+	private function getUser($args)
+	{
+		$username = $this->targetUser($args);
+		if ($username === false) {
+			return 'Only administrators can get other users.';
+		}
+		return $this->userDetail($username);
+	}
+
+	private function userArgs($args)
+	{
+		$fields = array();
+		foreach (self::USER_FIELDS as $field) {
+			if (isset($args[$field]) && is_scalar($args[$field])) {
+				$fields[$field] = (string) $args[$field];
+			}
+		}
+		return $fields;
+	}
+
+	private function createUser($args)
+	{
+		global $users;
+
+		$username = isset($args['username']) && is_string($args['username']) ? Text::removeSpecialCharacters($args['username']) : '';
+		$password = isset($args['password']) && is_string($args['password']) ? $args['password'] : '';
+		if ($username === '') {
+			return 'The username is required, letters and numbers.';
+		}
+		if ($users->exists($username)) {
+			return 'The username already exists.';
+		}
+		if (Text::length($password) < PASSWORD_LENGTH) {
+			return 'The password must be at least ' . PASSWORD_LENGTH . ' characters long.';
+		}
+
+		$fields = $this->userArgs($args);
+		$role = isset($fields['role']) ? $fields['role'] : 'author';
+		if (!in_array($role, self::ROLES, true)) {
+			return 'The role must be admin, editor or author.';
+		}
+
+		$created = createUser(array(
+			'new_username' => $username,
+			'new_password' => $password,
+			'confirm_password' => $password,
+			'role' => $role,
+			'email' => isset($fields['email']) ? $fields['email'] : '',
+			'nickname' => isset($fields['nickname']) ? $fields['nickname'] : ''
+		));
+		if ($created === false) {
+			return 'Error trying to create the user.';
+		}
+
+		// The rest of the profile
+		unset($fields['role'], $fields['email'], $fields['nickname']);
+		if (!empty($fields)) {
+			$fields['username'] = $username;
+			editUser($fields);
+		}
+		return $this->userDetail($username);
+	}
+
+	private function editUser($args)
+	{
+		global $users;
+
+		$username = $this->targetUser($args);
+		if ($username === false) {
+			return 'Only administrators can edit other users.';
+		}
+		if (!$users->exists($username)) {
+			return 'User not found.';
+		}
+
+		$fields = $this->userArgs($args);
+		if (isset($fields['role'])) {
+			if (!$this->isAdmin()) {
+				return 'Only administrators can change the role.';
+			}
+			if (!in_array($fields['role'], self::ROLES, true)) {
+				return 'The role must be admin, editor or author.';
+			}
+			// The site needs an administrator
+			if ($username === 'admin' && $fields['role'] !== 'admin') {
+				return 'The user admin is always an administrator.';
+			}
+		}
+		if (empty($fields)) {
+			return 'Nothing to change, send the fields to edit.';
+		}
+
+		$fields['username'] = $username;
+		if (editUser($fields) === false) {
+			return 'Error trying to edit the user.';
+		}
+		return $this->userDetail($username);
+	}
+
+	private function deleteUser($args)
+	{
+		global $users;
+
+		$username = isset($args['username']) && is_string($args['username']) ? $args['username'] : '';
+		if (!$users->exists($username)) {
+			return 'User not found.';
+		}
+		if ($username === 'admin') {
+			return 'The user admin can not be deleted.';
+		}
+		if ($username === $this->username) {
+			return 'You can not delete the user the app acts as.';
+		}
+		$deleteContent = isset($args['deleteContent']) && $args['deleteContent'] === true;
+		if (!deleteUser(array('username' => $username, 'deleteContent' => $deleteContent))) {
+			return 'Error trying to delete the user.';
+		}
+		return array('deleted' => $username, 'pagesDeleted' => $deleteContent);
+	}
+
+	private function getSettings()
+	{
+		global $site;
+
+		$settings = array();
+		foreach (self::SETTINGS_FIELDS as $field) {
+			$settings[$field] = $site->getField($field);
+		}
+
+		$themes = array();
+		foreach (Filesystem::listDirectories(PATH_THEMES) as $path) {
+			$themes[] = basename($path);
+		}
+		$languages = array();
+		foreach (Filesystem::listFiles(PATH_LANGUAGES, '*', 'json') as $file) {
+			$languages[] = basename($file, '.json');
+		}
+
+		return array(
+			'settings' => $settings,
+			'url' => DOMAIN_BASE,
+			'themes' => $themes,
+			'languages' => $languages
+		);
+	}
+
+	private function editSettings($args)
+	{
+		global $site;
+		global $pages;
+
+		$fields = array();
+		foreach (self::SETTINGS_FIELDS as $field) {
+			if (isset($args[$field]) && is_scalar($args[$field])) {
+				$fields[$field] = $args[$field];
+			}
+		}
+		if (empty($fields)) {
+			return 'Nothing to change, send the fields to edit.';
+		}
+
+		if (isset($fields['itemsPerPage']) && (int) $fields['itemsPerPage'] < 1) {
+			return 'itemsPerPage must be 1 or more.';
+		}
+		if (isset($fields['language']) && !Sanitize::pathFile(PATH_LANGUAGES . $fields['language'] . '.json')) {
+			return 'The language does not exist, see get_settings languages.';
+		}
+		if (isset($fields['timezone']) && !in_array($fields['timezone'], timezone_identifiers_list(), true)) {
+			return 'The timezone is not valid.';
+		}
+		foreach (array('homepage', 'pageNotFound') as $field) {
+			if (!empty($fields[$field]) && !$pages->exists($fields[$field])) {
+				return 'The page of ' . $field . ' does not exist.';
+			}
+		}
+
+		// The theme is activated like on the admin panel, with its plugin
+		if (isset($fields['theme'])) {
+			$theme = (string) $fields['theme'];
+			unset($fields['theme']);
+			if ($theme !== $site->getField('theme')) {
+				if ($theme === '' || strpos($theme, '/') !== false || strpos($theme, '.') !== false || !activateTheme($theme)) {
+					return 'The theme does not exist or can not be activated, see get_settings themes.';
+				}
+			}
+		}
+
+		if (!empty($fields)) {
+			// The core empties the homepage and the page not found when they
+			// are missing, the tools send only what changes
+			foreach (array('homepage', 'pageNotFound') as $field) {
+				if (!array_key_exists($field, $fields)) {
+					$fields[$field] = $site->getField($field);
+				}
+			}
+			if (!editSettings($fields)) {
+				return 'Error trying to edit the settings.';
+			}
+		}
+		return $this->getSettings();
+	}
+
+	private function getTemplate()
+	{
+		global $site;
+		return array(
+			'active' => $site->theme() === 'template',
+			'files' => HtmlTemplate::files(),
+			'fileDescriptions' => HtmlTemplate::FILES,
+			'placeholders' => HtmlTemplate::reference(),
+			'syntax' => '{{ name }} prints a placeholder. {{#if name}} ... {{else}} ... {{/if}} and {{#if not name}} test one. Everything else is printed as written.',
+			'guide' => HtmlTemplate::guide()
+		);
+	}
+
+	private function updateTemplate($args)
+	{
+		if (empty($args['files']) || !is_array($args['files'])) {
+			return 'Send files, the name of the file and its full new content.';
+		}
+		$result = HtmlTemplate::save($args['files']);
+		if ($result !== true) {
+			return $result;
+		}
+		return array('saved' => array_keys($args['files']));
 	}
 }
