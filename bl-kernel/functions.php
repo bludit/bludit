@@ -772,12 +772,14 @@ function editSettings($args)
     }
   }
 
-  if (empty($args['homepage'])) {
+  // Only the fields sent are changed, the API sends a few of them and the
+  // missing ones keep their value
+  if (array_key_exists('homepage', $args) && empty($args['homepage'])) {
     $args['homepage'] = '';
     $args['uriBlog'] = '';
   }
 
-  if (empty($args['pageNotFound'])) {
+  if (array_key_exists('pageNotFound', $args) && empty($args['pageNotFound'])) {
     $args['pageNotFound'] = '';
   }
 
@@ -793,14 +795,12 @@ function editSettings($args)
     $args['uriCategory'] = Text::addSlashes($args['uriCategory']);
   }
 
+  // The blog needs its own URL when a page is the homepage
   if (!empty($args['uriBlog'])) {
     $args['uriBlog'] = Text::addSlashes($args['uriBlog']);
-  } else {
-    if (!empty($args['homepage']) && empty($args['uriBlog'])) {
-      $args['uriBlog'] = '/blog/';
-    } else {
-      $args['uriBlog'] = '';
-    }
+  } elseif (array_key_exists('uriBlog', $args) || array_key_exists('homepage', $args)) {
+    $homepage = array_key_exists('homepage', $args) ? $args['homepage'] : $site->getField('homepage');
+    $args['uriBlog'] = empty($homepage) ? '' : '/blog/';
   }
 
   if (isset($args['adminColorMode']) && !in_array($args['adminColorMode'], array('system', 'light', 'dark'), true)) {
