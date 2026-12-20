@@ -7,7 +7,7 @@ class Pages extends dbJSON
 
 	// Top level paths taken by the admin panel and the core plugins, a page
 	// with one of these keys would be unreachable
-	protected $reservedKeys = array(ADMIN_URI_FILTER, 'api', 'mcp', 'oauth');
+	protected $reservedKeys = array(ADMIN_URI_FILTER, 'api', 'mcp');
 	protected $dbFields = array(
 		'title' => '',
 		'description' => '',
