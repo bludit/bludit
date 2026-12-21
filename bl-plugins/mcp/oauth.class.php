@@ -99,8 +99,8 @@ class McpOAuth
 
 		$clientsInUse = array();
 		foreach ($db['grants'] as $id => $grant) {
-			// Expired, or the user was deleted, the tokens can't work anymore
-			if ($grant['refreshExpires'] < $now || !$this->grantAccountExists($grant)) {
+			// Expired, or the user was deleted
+			if ($grant['refreshExpires'] < $now || $this->grantAccount($grant) === false) {
 				unset($db['grants'][$id]);
 				continue;
 			}
@@ -154,22 +154,24 @@ class McpOAuth
 		return $userDB;
 	}
 
-	// The account of a grant still exists, enabled or disabled. FALSE when the
-	// user was deleted, or deleted and created again with the same username.
-	private function grantAccountExists($grant)
+	// The account that allowed the access of a code or grant, enabled or disabled.
+	// FALSE when the user was deleted. A user deleted and created again with the
+	// same username has another registration date and has to allow it again.
+	private function grantAccount($grant)
 	{
 		global $users;
 		$userDB = $users->getUserDB($grant['username']);
-		return $userDB !== false && isset($grant['registered']) && $grant['registered'] === $userDB['registered'];
+		if ($userDB === false || !isset($grant['registered']) || $grant['registered'] !== $userDB['registered']) {
+			return false;
+		}
+		return $userDB;
 	}
 
-	// The user of a code or grant, only while it is the same account that
-	// allowed the access. A user deleted and created again with the same
-	// username has another registration date and has to allow it again.
+	// The same account, only while the user is enabled
 	private function grantUser($grant)
 	{
-		$userDB = $this->activeUser($grant['username']);
-		if ($userDB === false || !isset($grant['registered']) || $grant['registered'] !== $userDB['registered']) {
+		$userDB = $this->grantAccount($grant);
+		if ($userDB === false || $userDB['password'] === '!') {
 			return false;
 		}
 		return $userDB;
@@ -425,7 +427,7 @@ class McpOAuth
 		}
 		$client = $db['clients'][$params['client_id']];
 
-		// Optional when the app has only one, then the token request can omit it too
+		// An app with only one redirect URI can omit it
 		if ($params['redirect_uri'] === '' && count($client['redirectURIs']) === 1) {
 			$params['redirect_uri'] = $client['redirectURIs'][0];
 		}
@@ -574,6 +576,7 @@ class McpOAuth
 
 		// The code is used once, even if the request fails
 		$code = $db['codes'][$hash];
+		$client = $db['clients'][$code['clientId']];
 		unset($db['codes'][$hash]);
 		$this->commit();
 
@@ -583,11 +586,12 @@ class McpOAuth
 		if (!hash_equals($code['clientId'], $clientId)) {
 			self::oauthError(400, 'invalid_grant', 'The code was issued to another client.');
 		}
+		// An app with only one redirect URI can omit it, like on the authorization
 		$redirectURI = self::input($inputs, 'redirect_uri');
-		// Required, unless the app has only one and the authorization could omit it
-		$client = isset($db['clients'][$clientId]) ? $db['clients'][$clientId] : array('redirectURIs' => array());
-		$optional = (count($client['redirectURIs']) === 1);
-		if (($redirectURI !== '' || !$optional) && $redirectURI !== $code['redirectURI']) {
+		if ($redirectURI === '' && count($client['redirectURIs']) === 1) {
+			$redirectURI = $client['redirectURIs'][0];
+		}
+		if ($redirectURI !== $code['redirectURI']) {
 			self::oauthError(400, 'invalid_grant', 'The redirect_uri does not match.');
 		}
 		if (!$this->isValidResource(self::input($inputs, 'resource'))) {
@@ -732,9 +736,8 @@ class McpOAuth
 			if ($username !== false && $grant['username'] !== $username) {
 				continue;
 			}
-			// The user was deleted, the tokens can't work anymore. A disabled
-			// user is listed, the tokens work again when the user is enabled.
-			if (!$this->grantAccountExists($grant)) {
+			// A disabled user is listed, the access works again if the user is enabled
+			if ($this->grantAccount($grant) === false) {
 				continue;
 			}
 			$client = isset($db['clients'][$grant['clientId']]) ? $db['clients'][$grant['clientId']] : array('name' => '?', 'redirectURIs' => array(''));

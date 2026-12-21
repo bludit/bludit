@@ -1239,13 +1239,6 @@ class McpServer
 		}
 
 		if (!empty($fields)) {
-			// The core empties the homepage and the page not found when they
-			// are missing, and resets the blog URL, the tools send only what changes
-			foreach (array('homepage', 'pageNotFound', 'uriBlog') as $field) {
-				if (!array_key_exists($field, $fields)) {
-					$fields[$field] = $site->getField($field);
-				}
-			}
 			if (!editSettings($fields)) {
 				return 'Error trying to edit the settings.';
 			}
