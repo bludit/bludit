@@ -49,6 +49,7 @@ if (checkRole(array('author'), false)) {
 	$scheduled 	= filterContentOwner($scheduled);
 	$static 	= filterContentOwner($static);
 	$sticky 	= filterContentOwner($sticky);
+	$autosave 	= filterContentOwner($autosave);
 }
 
 // Number of pages for the Pages tab, published and sticky
