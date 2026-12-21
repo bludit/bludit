@@ -6,11 +6,14 @@
 // Upgrades the data of the site after a new version of Bludit is installed.
 // The site stores the version it was last upgraded to, a new installation or
 // a site from Bludit v3 has none and runs it once.
+// The upgrade runs on the first visit to the dashboard by any user, only an
+// administrator can run it again with ?update.
 function updateBludit() {
 	global $site;
 	global $syslog;
 
-	if (version_compare($site->currentVersion(), BLUDIT_VERSION, '<') || isset($_GET['update'])) {
+	$forced = isset($_GET['update']) && checkRole(array('admin'), false);
+	if (version_compare($site->currentVersion(), BLUDIT_VERSION, '<') || $forced) {
 		Log::set('UPDATE SYSTEM - Starting.');
 
 		// Generate a per-installation preview key if missing
