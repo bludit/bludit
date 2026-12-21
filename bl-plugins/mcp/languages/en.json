@@ -1,12 +1,12 @@
 {
 	"plugin-data":
 	{
-		"name": "AI apps (MCP)",
-		"description": "Connect Claude, ChatGPT, Cursor and other AI apps to your site. Paste the connection URL in the app and log in with your Bludit account, no tokens to copy."
+		"name": "MCP",
+		"description": "Connect Claude, ChatGPT, Cursor and other MCP clients to your site. Paste the connection URL in the app and log in with your Bludit account, no tokens to copy."
 	},
-	"ai-apps": "AI apps",
+	"mcp": "MCP",
 	"connection-url": "Connection URL",
-	"connection-url-tip": "Paste this URL in the AI app. The app opens a Bludit page where you log in and allow the access.",
+	"connection-url-tip": "Paste this URL in the MCP client. The app opens a Bludit page where you log in and allow the access.",
 	"copy": "Copy",
 	"copied": "Copied",
 	"how-to-connect": "How to connect",
@@ -15,9 +15,10 @@
 	"how-to-claude-code": "Claude Code: run the command below, then /mcp to log in.",
 	"public-site-note": "Apps that run in the cloud, like Claude and ChatGPT on the web, need to reach your site from the internet. For a site on localhost or an intranet use an app that runs on your computer, like Claude Code.",
 	"connected-apps": "Connected apps",
-	"no-connected-apps": "No AI app is connected yet.",
+	"no-connected-apps": "No app is connected yet.",
 	"app": "App",
 	"user": "User",
+	"user-disabled": "Disabled",
 	"connected": "Connected",
 	"last-active": "Last active",
 	"revoke": "Revoke",
@@ -32,7 +33,7 @@
 	"logged-in-as": "Logged in as <b>{user}</b>.",
 	"allow": "Allow",
 	"deny": "Deny",
-	"revoke-anytime": "You can revoke the access at any time from Admin panel > AI apps.",
+	"revoke-anytime": "You can revoke the access at any time from Admin panel > MCP.",
 	"authorization-error": "This connection request is not valid",
 	"authorization-error-tip": "Go back to the app and try to connect again."
 }

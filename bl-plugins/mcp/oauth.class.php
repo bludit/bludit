@@ -3,7 +3,7 @@
 /*
  | OAuth 2.1 authorization server for the MCP endpoint
  |
- | The AI app registers itself (RFC 7591), sends the user to the authorization
+ | The MCP client registers itself (RFC 7591), sends the user to the authorization
  | page, the user logs in with the Bludit account and allows the access, and the
  | app gets an access token bound to that user. The token carries the role of
  | the user, nothing else to configure.
@@ -99,7 +99,8 @@ class McpOAuth
 
 		$clientsInUse = array();
 		foreach ($db['grants'] as $id => $grant) {
-			if ($grant['refreshExpires'] < $now) {
+			// Expired, or the user was deleted
+			if ($grant['refreshExpires'] < $now || $this->grantAccount($grant) === false) {
 				unset($db['grants'][$id]);
 				continue;
 			}
@@ -153,13 +154,24 @@ class McpOAuth
 		return $userDB;
 	}
 
-	// The user of a code or grant, only while it is the same account that
-	// allowed the access. A user deleted and created again with the same
-	// username has another registration date and has to allow it again.
+	// The account that allowed the access of a code or grant, enabled or disabled.
+	// FALSE when the user was deleted. A user deleted and created again with the
+	// same username has another registration date and has to allow it again.
+	private function grantAccount($grant)
+	{
+		global $users;
+		$userDB = $users->getUserDB($grant['username']);
+		if ($userDB === false || !isset($grant['registered']) || $grant['registered'] !== $userDB['registered']) {
+			return false;
+		}
+		return $userDB;
+	}
+
+	// The same account, only while the user is enabled
 	private function grantUser($grant)
 	{
-		$userDB = $this->activeUser($grant['username']);
-		if ($userDB === false || !isset($grant['registered']) || $grant['registered'] !== $userDB['registered']) {
+		$userDB = $this->grantAccount($grant);
+		if ($userDB === false || $userDB['password'] === '!') {
 			return false;
 		}
 		return $userDB;
@@ -415,6 +427,7 @@ class McpOAuth
 		}
 		$client = $db['clients'][$params['client_id']];
 
+		// An app with only one redirect URI can omit it
 		if ($params['redirect_uri'] === '' && count($client['redirectURIs']) === 1) {
 			$params['redirect_uri'] = $client['redirectURIs'][0];
 		}
@@ -563,6 +576,7 @@ class McpOAuth
 
 		// The code is used once, even if the request fails
 		$code = $db['codes'][$hash];
+		$client = $db['clients'][$code['clientId']];
 		unset($db['codes'][$hash]);
 		$this->commit();
 
@@ -572,8 +586,12 @@ class McpOAuth
 		if (!hash_equals($code['clientId'], $clientId)) {
 			self::oauthError(400, 'invalid_grant', 'The code was issued to another client.');
 		}
+		// An app with only one redirect URI can omit it, like on the authorization
 		$redirectURI = self::input($inputs, 'redirect_uri');
-		if ($redirectURI !== '' && $redirectURI !== $code['redirectURI']) {
+		if ($redirectURI === '' && count($client['redirectURIs']) === 1) {
+			$redirectURI = $client['redirectURIs'][0];
+		}
+		if ($redirectURI !== $code['redirectURI']) {
 			self::oauthError(400, 'invalid_grant', 'The redirect_uri does not match.');
 		}
 		if (!$this->isValidResource(self::input($inputs, 'resource'))) {
@@ -718,11 +736,16 @@ class McpOAuth
 			if ($username !== false && $grant['username'] !== $username) {
 				continue;
 			}
+			// A disabled user is listed, the access works again if the user is enabled
+			if ($this->grantAccount($grant) === false) {
+				continue;
+			}
 			$client = isset($db['clients'][$grant['clientId']]) ? $db['clients'][$grant['clientId']] : array('name' => '?', 'redirectURIs' => array(''));
 			$list[$id] = array(
 				'app' => $client['name'],
 				'host' => self::redirectHost($client['redirectURIs'][0]),
 				'username' => $grant['username'],
+				'disabled' => ($this->grantUser($grant) === false),
 				'created' => $grant['created'],
 				'lastActive' => isset($grant['lastActive']) ? $grant['lastActive'] : $grant['created']
 			);
