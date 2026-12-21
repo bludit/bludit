@@ -772,17 +772,6 @@ function editSettings($args)
     }
   }
 
-  // Only the fields sent are changed, the API sends a few of them and the
-  // missing ones keep their value
-  if (array_key_exists('homepage', $args) && empty($args['homepage'])) {
-    $args['homepage'] = '';
-    $args['uriBlog'] = '';
-  }
-
-  if (array_key_exists('pageNotFound', $args) && empty($args['pageNotFound'])) {
-    $args['pageNotFound'] = '';
-  }
-
   if (isset($args['uriPage'])) {
     $args['uriPage'] = Text::addSlashes($args['uriPage']);
   }
@@ -795,19 +784,16 @@ function editSettings($args)
     $args['uriCategory'] = Text::addSlashes($args['uriCategory']);
   }
 
-  // The blog needs its own URL when a page is the homepage
-  if (!empty($args['uriBlog'])) {
-    $args['uriBlog'] = Text::addSlashes($args['uriBlog']);
-  } elseif (array_key_exists('uriBlog', $args) || array_key_exists('homepage', $args)) {
-    $homepage = array_key_exists('homepage', $args) ? $args['homepage'] : $site->getField('homepage');
-    if (empty($homepage)) {
-      $args['uriBlog'] = '';
-    } elseif (!array_key_exists('uriBlog', $args) && !empty($site->getField('uriBlog'))) {
-      // Not sent, the current one is kept
-      unset($args['uriBlog']);
-    } else {
-      $args['uriBlog'] = '/blog/';
-    }
+  // Only the fields sent change, the rest keep their value.
+  // When a page is the homepage the blog moves to its own URL, /blog/ by default.
+  $homepage = isset($args['homepage']) ? $args['homepage'] : $site->getField('homepage');
+  $uriBlog = isset($args['uriBlog']) ? $args['uriBlog'] : $site->getField('uriBlog');
+  if (empty($homepage)) {
+    $args['uriBlog'] = '';
+  } elseif (empty($uriBlog)) {
+    $args['uriBlog'] = '/blog/';
+  } else {
+    $args['uriBlog'] = Text::addSlashes($uriBlog);
   }
 
   if (isset($args['adminColorMode']) && !in_array($args['adminColorMode'], array('system', 'light', 'dark'), true)) {
