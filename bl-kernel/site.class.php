@@ -26,7 +26,7 @@ class Site extends dbJSON
 		'emailFrom' =>		'',
 		'dateFormat' =>		'F j, Y',
 		'timeFormat' =>		'g:i a',
-		'currentBuild' =>	0,
+		'currentVersion' =>	'',
 		'twitter' =>		'',
 		'facebook' =>		'',
 		'codepen' =>		'',
@@ -442,10 +442,10 @@ class Site extends dbJSON
 		return parse_url($url, PHP_URL_SCHEME) === 'https';
 	}
 
-	// Returns the current build / version of Bludit.
-	public function currentBuild()
+	// Returns the version of Bludit the data of the site was last upgraded to
+	public function currentVersion()
 	{
-		return $this->getField('currentBuild');
+		return $this->getField('currentVersion');
 	}
 
 	// Returns the amount of pages per page

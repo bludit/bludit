@@ -464,7 +464,6 @@ function install($adminPassword, $timezone)
 		'emailFrom' => 'no-reply@' . $emailDomain,
 		'dateFormat' => 'F j, Y',
 		'timeFormat' => 'g:i a',
-		'currentBuild' => 0,
 		'twitter' => 'https://twitter.com/bludit',
 		'facebook' => 'https://www.facebook.com/bluditcms',
 		'codepen' => '',

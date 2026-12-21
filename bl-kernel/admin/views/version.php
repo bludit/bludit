@@ -25,16 +25,6 @@ echo '<td>'.BLUDIT_VERSION.'</td>';
 echo '</tr>';
 
 echo '<tr>';
-echo '<td class="row-muted">'.$L->g('Codename').'</td>';
-echo '<td>'.BLUDIT_CODENAME.'</td>';
-echo '</tr>';
-
-echo '<tr>';
-echo '<td class="row-muted">'.$L->g('Build number').'</td>';
-echo '<td>'.BLUDIT_BUILD.'</td>';
-echo '</tr>';
-
-echo '<tr>';
 echo '<td class="row-muted">'.$L->g('Disk usage').'</td>';
 echo '<td>'.Filesystem::bytesToHumanFileSize(Filesystem::getSize(PATH_ROOT)).'</td>';
 echo '</tr>';

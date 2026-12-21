@@ -1,10 +1,8 @@
 <?php defined('BLUDIT') or die('Bludit CMS.');
 
-// Bludit version
-define('BLUDIT_VERSION',        '4.0.0-alpha-1');
-define('BLUDIT_CODENAME',       '');
-define('BLUDIT_RELEASE_DATE',   '2026-08-15');
-define('BLUDIT_BUILD',          '20260815');
+// Bludit version, the only number to change on a release. Versions are
+// compared with version_compare(), use alpha, beta or rc for the pre-releases.
+define('BLUDIT_VERSION', '4.0.0-alpha-1');
 
 // Change to TRUE for debugging
 define('DEBUG_MODE', FALSE);
