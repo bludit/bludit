@@ -772,15 +772,6 @@ function editSettings($args)
     }
   }
 
-  if (empty($args['homepage'])) {
-    $args['homepage'] = '';
-    $args['uriBlog'] = '';
-  }
-
-  if (empty($args['pageNotFound'])) {
-    $args['pageNotFound'] = '';
-  }
-
   if (isset($args['uriPage'])) {
     $args['uriPage'] = Text::addSlashes($args['uriPage']);
   }
@@ -793,14 +784,16 @@ function editSettings($args)
     $args['uriCategory'] = Text::addSlashes($args['uriCategory']);
   }
 
-  if (!empty($args['uriBlog'])) {
+  // Only the fields sent change, the rest keep their value.
+  // When a page is the homepage the blog moves to its own URL, /blog/ by default.
+  $homepage = isset($args['homepage']) ? $args['homepage'] : $site->getField('homepage');
+  $uriBlog = isset($args['uriBlog']) ? $args['uriBlog'] : $site->getField('uriBlog');
+  if (empty($homepage)) {
+    $args['uriBlog'] = '';
+  } elseif (empty($uriBlog)) {
+    $args['uriBlog'] = '/blog/';
+  } elseif (isset($args['uriBlog'])) {
     $args['uriBlog'] = Text::addSlashes($args['uriBlog']);
-  } else {
-    if (!empty($args['homepage']) && empty($args['uriBlog'])) {
-      $args['uriBlog'] = '/blog/';
-    } else {
-      $args['uriBlog'] = '';
-    }
   }
 
   if (isset($args['adminColorMode']) && !in_array($args['adminColorMode'], array('system', 'light', 'dark'), true)) {
