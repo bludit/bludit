@@ -19,6 +19,8 @@ checkRole(array('admin'));
 // ============================================================================
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+	// A cleared page selector is not sent, the form sets both every time
+	$_POST += array('homepage' => '', 'pageNotFound' => '');
 	editSettings($_POST);
 	Redirect::page('settings');
 }

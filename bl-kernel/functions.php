@@ -792,8 +792,8 @@ function editSettings($args)
     $args['uriBlog'] = '';
   } elseif (empty($uriBlog)) {
     $args['uriBlog'] = '/blog/';
-  } else {
-    $args['uriBlog'] = Text::addSlashes($uriBlog);
+  } elseif (isset($args['uriBlog'])) {
+    $args['uriBlog'] = Text::addSlashes($args['uriBlog']);
   }
 
   if (isset($args['adminColorMode']) && !in_array($args['adminColorMode'], array('system', 'light', 'dark'), true)) {
