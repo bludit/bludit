@@ -3,45 +3,22 @@
 // ============================================================================
 // Functions
 // ============================================================================
+// Upgrades the data of the site after a new version of Bludit is installed.
+// The site stores the version it was last upgraded to, a new installation or
+// a site from Bludit v3 has none and runs it once.
 function updateBludit() {
 	global $site;
 	global $syslog;
 
-	// New installation
-	if ($site->currentBuild()==0) {
-		$site->set(array('currentBuild'=>BLUDIT_BUILD));
-	}
-
-	// Check if Bludit need to be updated
-	if ( ($site->currentBuild() < BLUDIT_BUILD) || isset($_GET['update']) ) {
+	if (version_compare($site->currentVersion(), BLUDIT_VERSION, '<') || isset($_GET['update'])) {
 		Log::set('UPDATE SYSTEM - Starting.');
-
-		// Updates only for version less than Bludit v3.0 rc-3
-		if ($site->currentBuild()<='20180910') {
-			@mkdir(PATH_WORKSPACES, DIR_PERMISSIONS, true);
-			$plugins = array('pluginVisitsStats', 'pluginRSS', 'pluginSitemap', 'pluginTimeMachineX', 'pluginBackup');
-			foreach ($plugins as $plugin) {
-				if (pluginActivated($plugin)) {
-					Log::set('UPDATE SYSTEM - Re-enable plugin: '.$plugin);
-					deactivatePlugin($plugin);
-					activatePlugin($plugin);
-				}
-			}
-		}
-
-		// Updates only for version less than Bludit v3.1
-		if ($site->currentBuild()<='20180921') {
-			@mkdir(PATH_UPLOADS_PAGES, DIR_PERMISSIONS, true);
-			$site->set(array('imageRelativeToAbsolute'=>true, 'imageRestrict'=>false));
-		}
 
 		// Generate a per-installation preview key if missing
 		if (empty($site->getField('previewKey'))) {
 			$site->set(array('previewKey'=>Text::generateToken()));
 		}
 
-		// Set the current build number
-		$site->set(array('currentBuild'=>BLUDIT_BUILD));
+		$site->set(array('currentVersion'=>BLUDIT_VERSION));
 		Log::set('UPDATE SYSTEM - Finished.');
 
 		// Add to syslog

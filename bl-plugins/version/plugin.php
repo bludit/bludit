@@ -43,7 +43,7 @@ class pluginVersion extends Plugin
 
 		$html = '<a id="current-version" class="current-version nav-link" href="' . HTML_PATH_ADMIN_ROOT . 'version' . '"><span class="fa fa-info-circle"></span> ' . $L->get('Version') . ' ' . (defined('BLUDIT_PRO') ? '<span class="bi-heart" style="color: #ffc107"></span>' : '');
 		if ($this->getValue('newVersionAlert')) {
-			$html .= ' <span id="new-version-badge" class="badge bg-danger" style="display: none;">' . $L->get('New') . '</span>';
+			$html .= ' <span class="jsnewVersionBadge badge bg-danger" style="display: none;">' . $L->get('New') . '</span>';
 		}
 		$html .= '</a>';
 		return $html;
@@ -51,9 +51,10 @@ class pluginVersion extends Plugin
 
 	public function adminBodyEnd()
 	{
-		if ($this->getValue('newVersionAlert')) {
-			// The follow Javascript get via AJAX the information about new versions
-			// The script is on /bl-plugins/version/js/version.js
+		global $login;
+
+		// Only an administrator can update Bludit, see js/version.js
+		if ($this->getValue('newVersionAlert') && $login->role() === 'admin') {
 			$jsPath = $this->phpPath() . 'js' . DS;
 			$scripts  = '<script>' . file_get_contents($jsPath . 'version.js') . '</script>';
 			return $scripts;
@@ -117,7 +118,7 @@ class pluginVersion extends Plugin
 			$download = CoreUpdater::allowedURL($release['download']) ? Sanitize::html($release['download']) : '';
 			$notWritable = CoreUpdater::notWritable();
 
-			$html .= '<p>' . sprintf($L->g('Bludit %s is available'), $newVersion) . '</p>';
+			$html .= '<p id="jsnewVersionAvailable">' . sprintf($L->g('Bludit %s is available'), $newVersion) . '</p>';
 
 			if (!CoreUpdater::phpCompatible($release)) {
 				$html .= '<div class="alert alert-warning">' . sprintf($L->g('The new version of Bludit requires PHP %s'), Sanitize::html($release['php'])) . '</div>';
