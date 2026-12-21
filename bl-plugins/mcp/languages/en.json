@@ -18,6 +18,7 @@
 	"no-connected-apps": "No app is connected yet.",
 	"app": "App",
 	"user": "User",
+	"user-disabled": "Disabled",
 	"connected": "Connected",
 	"last-active": "Last active",
 	"revoke": "Revoke",

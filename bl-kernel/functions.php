@@ -1123,7 +1123,9 @@ function activateTheme($themeDirectory)
     // Install theme's plugin
     activatePlugin($themeDirectory);
 
-    $site->set(array('theme' => $themeDirectory));
+    if (!$site->set(array('theme' => $themeDirectory))) {
+      return false;
+    }
 
     $syslog->add(array(
       'dictionaryKey' => 'new-theme-configured',

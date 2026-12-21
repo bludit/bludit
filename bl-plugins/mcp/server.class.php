@@ -955,6 +955,9 @@ class McpServer
 			return 'The name is required.';
 		}
 		$key = Text::cleanUrl($name);
+		if ($key === '') {
+			return 'The name needs at least one letter or number.';
+		}
 		if ($categories->exists($key)) {
 			return 'A category with the key ' . $key . ' already exists.';
 		}
@@ -1104,7 +1107,9 @@ class McpServer
 		unset($fields['role'], $fields['email'], $fields['nickname']);
 		if (!empty($fields)) {
 			$fields['username'] = $username;
-			editUser($fields);
+			if (editUser($fields) === false) {
+				return 'The user ' . $username . ' was created, but the rest of the profile was not saved. Use edit_user to set it.';
+			}
 		}
 		return $this->userDetail($username);
 	}
@@ -1235,8 +1240,8 @@ class McpServer
 
 		if (!empty($fields)) {
 			// The core empties the homepage and the page not found when they
-			// are missing, the tools send only what changes
-			foreach (array('homepage', 'pageNotFound') as $field) {
+			// are missing, and resets the blog URL, the tools send only what changes
+			foreach (array('homepage', 'pageNotFound', 'uriBlog') as $field) {
 				if (!array_key_exists($field, $fields)) {
 					$fields[$field] = $site->getField($field);
 				}

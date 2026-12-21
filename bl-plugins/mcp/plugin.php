@@ -192,7 +192,7 @@ class pluginMCP extends Plugin
 			$html .= '
 				<tr>
 					<td>' . Sanitize::html($connection['app']) . '<br><span class="text-muted small">' . Sanitize::html($connection['host']) . '</span></td>
-					' . ($isAdmin ? '<td>' . Sanitize::html($connection['username']) . '</td>' : '') . '
+					' . ($isAdmin ? '<td>' . Sanitize::html($connection['username']) . ($connection['disabled'] ? ' <span class="badge text-bg-secondary">' . $L->get('user-disabled') . '</span>' : '') . '</td>' : '') . '
 					<td class="d-none d-md-table-cell">' . Date::format(date(DB_DATE_FORMAT, $connection['created']), DB_DATE_FORMAT, ADMIN_PANEL_DATE_FORMAT) . '</td>
 					<td class="d-none d-md-table-cell">' . Date::format(date(DB_DATE_FORMAT, $connection['lastActive']), DB_DATE_FORMAT, ADMIN_PANEL_DATE_FORMAT) . '</td>
 					<td class="text-end">

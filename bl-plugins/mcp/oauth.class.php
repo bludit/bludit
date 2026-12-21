@@ -99,7 +99,8 @@ class McpOAuth
 
 		$clientsInUse = array();
 		foreach ($db['grants'] as $id => $grant) {
-			if ($grant['refreshExpires'] < $now) {
+			// Expired, or the user was deleted, the tokens can't work anymore
+			if ($grant['refreshExpires'] < $now || !$this->grantAccountExists($grant)) {
 				unset($db['grants'][$id]);
 				continue;
 			}
@@ -151,6 +152,15 @@ class McpOAuth
 			return false;
 		}
 		return $userDB;
+	}
+
+	// The account of a grant still exists, enabled or disabled. FALSE when the
+	// user was deleted, or deleted and created again with the same username.
+	private function grantAccountExists($grant)
+	{
+		global $users;
+		$userDB = $users->getUserDB($grant['username']);
+		return $userDB !== false && isset($grant['registered']) && $grant['registered'] === $userDB['registered'];
 	}
 
 	// The user of a code or grant, only while it is the same account that
@@ -416,7 +426,6 @@ class McpOAuth
 		$client = $db['clients'][$params['client_id']];
 
 		// Optional when the app has only one, then the token request can omit it too
-		$params['redirect_uri_sent'] = ($params['redirect_uri'] !== '');
 		if ($params['redirect_uri'] === '' && count($client['redirectURIs']) === 1) {
 			$params['redirect_uri'] = $client['redirectURIs'][0];
 		}
@@ -482,7 +491,6 @@ class McpOAuth
 			'username' => $username,
 			'registered' => $this->activeUser($username)['registered'],
 			'redirectURI' => $params['redirect_uri'],
-			'redirectURISent' => $params['redirect_uri_sent'],
 			'codeChallenge' => $params['code_challenge'],
 			'expires' => time() + self::CODE_TTL
 		);
@@ -576,9 +584,10 @@ class McpOAuth
 			self::oauthError(400, 'invalid_grant', 'The code was issued to another client.');
 		}
 		$redirectURI = self::input($inputs, 'redirect_uri');
-		// Sent on the authorization, the same value is required (RFC 6749 4.1.3)
-		$required = !isset($code['redirectURISent']) || $code['redirectURISent'];
-		if (($redirectURI !== '' || $required) && $redirectURI !== $code['redirectURI']) {
+		// Required, unless the app has only one and the authorization could omit it
+		$client = isset($db['clients'][$clientId]) ? $db['clients'][$clientId] : array('redirectURIs' => array());
+		$optional = (count($client['redirectURIs']) === 1);
+		if (($redirectURI !== '' || !$optional) && $redirectURI !== $code['redirectURI']) {
 			self::oauthError(400, 'invalid_grant', 'The redirect_uri does not match.');
 		}
 		if (!$this->isValidResource(self::input($inputs, 'resource'))) {
@@ -723,8 +732,9 @@ class McpOAuth
 			if ($username !== false && $grant['username'] !== $username) {
 				continue;
 			}
-			// The user was deleted or disabled, the tokens don't work anymore
-			if ($this->grantUser($grant) === false) {
+			// The user was deleted, the tokens can't work anymore. A disabled
+			// user is listed, the tokens work again when the user is enabled.
+			if (!$this->grantAccountExists($grant)) {
 				continue;
 			}
 			$client = isset($db['clients'][$grant['clientId']]) ? $db['clients'][$grant['clientId']] : array('name' => '?', 'redirectURIs' => array(''));
@@ -732,6 +742,7 @@ class McpOAuth
 				'app' => $client['name'],
 				'host' => self::redirectHost($client['redirectURIs'][0]),
 				'username' => $grant['username'],
+				'disabled' => ($this->grantUser($grant) === false),
 				'created' => $grant['created'],
 				'lastActive' => isset($grant['lastActive']) ? $grant['lastActive'] : $grant['created']
 			);
