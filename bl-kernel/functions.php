@@ -800,7 +800,14 @@ function editSettings($args)
     $args['uriBlog'] = Text::addSlashes($args['uriBlog']);
   } elseif (array_key_exists('uriBlog', $args) || array_key_exists('homepage', $args)) {
     $homepage = array_key_exists('homepage', $args) ? $args['homepage'] : $site->getField('homepage');
-    $args['uriBlog'] = empty($homepage) ? '' : '/blog/';
+    if (empty($homepage)) {
+      $args['uriBlog'] = '';
+    } elseif (!array_key_exists('uriBlog', $args) && !empty($site->getField('uriBlog'))) {
+      // Not sent, the current one is kept
+      unset($args['uriBlog']);
+    } else {
+      $args['uriBlog'] = '/blog/';
+    }
   }
 
   if (isset($args['adminColorMode']) && !in_array($args['adminColorMode'], array('system', 'light', 'dark'), true)) {
