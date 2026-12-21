@@ -25,18 +25,18 @@
 
 	fetch(HTML_PATH_ADMIN_ROOT + "version", { credentials: "same-origin" })
 		.then(function(response) {
-			// Redirected to the login when the session expired, try on the next page
-			if (!response.ok || !response.url.endsWith("/version")) {
-				throw new Error("The Version page is not available");
-			}
 			return response.text();
 		})
 		.then(function(html) {
-			// Parsed, the scripts of the page don't run and are not searched
+			// Without the updates section it's not the Version page, for example
+			// the login when the session expired, it's checked again on the next page
 			var page = new DOMParser().parseFromString(html, "text/html");
-			var isAvailable = page.getElementById("jsnewVersionAvailable") !== null;
-			sessionStorage.setItem(cacheKey, isAvailable ? "1" : "0");
-			if (isAvailable) {
+			var updates = page.getElementById("jsbluditUpdates");
+			if (updates === null) {
+				return;
+			}
+			sessionStorage.setItem(cacheKey, updates.dataset.available);
+			if (updates.dataset.available === "1") {
 				show();
 			}
 		})

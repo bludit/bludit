@@ -106,6 +106,7 @@ class pluginVersion extends Plugin
 		$this->loadCoreUpdater();
 
 		$html = '';
+		$available = false;
 		$release = CoreUpdater::getRelease();
 		if (!Signature::available()) {
 			$html .= '<div class="alert alert-warning">' . $L->g('Install the PHP extension sodium or openssl to check and install the updates of Bludit') . '</div>';
@@ -118,7 +119,8 @@ class pluginVersion extends Plugin
 			$download = CoreUpdater::allowedURL($release['download']) ? Sanitize::html($release['download']) : '';
 			$notWritable = CoreUpdater::notWritable();
 
-			$html .= '<p id="jsnewVersionAvailable">' . sprintf($L->g('Bludit %s is available'), $newVersion) . '</p>';
+			$available = true;
+			$html .= '<p>' . sprintf($L->g('Bludit %s is available'), $newVersion) . '</p>';
 
 			if (!CoreUpdater::phpCompatible($release)) {
 				$html .= '<div class="alert alert-warning">' . sprintf($L->g('The new version of Bludit requires PHP %s'), Sanitize::html($release['php'])) . '</div>';
@@ -141,7 +143,8 @@ class pluginVersion extends Plugin
 				$html .= '</form>';
 			}
 		}
-		return $html;
+		// Read by js/version.js to show the New badge of the sidebar
+		return '<div id="jsbluditUpdates" data-available="' . ($available ? '1' : '0') . '">' . $html . '</div>';
 	}
 
 	// Handles the POST of the update form on the admin Version page
