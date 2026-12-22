@@ -1,15 +1,24 @@
 # [Bludit](https://www.bludit.com/de/)
 
-[![English](https://img.shields.io/badge/Language-English-blue.svg)](README.md)
-[![Español](https://img.shields.io/badge/Language-Español-green.svg)](README.es.md)
-[![العربية](https://img.shields.io/badge/Language-العربية-yellow.svg)](README.ar.md)
-[![中文](https://img.shields.io/badge/Language-中文-red.svg)](README.zh.md)
-[![Français](https://img.shields.io/badge/Language-Français-purple.svg)](README.fr.md)
-[![Deutsch](https://img.shields.io/badge/Language-Deutsch-orange.svg)](README.de.md)
-[![हिंदी](https://img.shields.io/badge/Language-हिंदी-lightblue.svg)](README.hi.md)
-[![日本語](https://img.shields.io/badge/Language-日本語-pink.svg)](README.ja.md)
-[![Português](https://img.shields.io/badge/Language-Português-darkgreen.svg)](README.pt.md)
-[![Русский](https://img.shields.io/badge/Language-Русский-cyan.svg)](README.ru.md)
+[![English](https://img.shields.io/badge/Language-English-blue.svg)](../../../README.md)
+[![Español](https://img.shields.io/badge/Language-Español-green.svg)](es.md)
+[![العربية](https://img.shields.io/badge/Language-العربية-yellow.svg)](ar.md)
+[![中文](https://img.shields.io/badge/Language-中文-red.svg)](zh.md)
+[![Français](https://img.shields.io/badge/Language-Français-purple.svg)](fr.md)
+[![Deutsch](https://img.shields.io/badge/Language-Deutsch-orange.svg)](de.md)
+[![हिंदी](https://img.shields.io/badge/Language-हिंदी-lightblue.svg)](hi.md)
+[![日本語](https://img.shields.io/badge/Language-日本語-pink.svg)](ja.md)
+[![Português](https://img.shields.io/badge/Language-Português-darkgreen.svg)](pt.md)
+[![Русский](https://img.shields.io/badge/Language-Русский-cyan.svg)](ru.md)
+[![Italiano](https://img.shields.io/badge/Language-Italiano-brightgreen.svg)](it.md)
+[![Türkçe](https://img.shields.io/badge/Language-Türkçe-red.svg)](tr.md)
+[![Polski](https://img.shields.io/badge/Language-Polski-crimson.svg)](pl.md)
+[![Nederlands](https://img.shields.io/badge/Language-Nederlands-ff6600.svg)](nl.md)
+[![Bahasa Indonesia](https://img.shields.io/badge/Language-Bahasa_Indonesia-teal.svg)](id.md)
+[![Tiếng Việt](https://img.shields.io/badge/Language-Tiếng_Việt-gold.svg)](vi.md)
+[![Українська](https://img.shields.io/badge/Language-Українська-0057b7.svg)](uk.md)
+[![한국어](https://img.shields.io/badge/Language-한국어-navy.svg)](ko.md)
+[![繁體中文](https://img.shields.io/badge/Language-繁體中文-maroon.svg)](zh-TW.md)
 
 Bludit - das einfache, schnelle und flexible CMS.
 
@@ -43,6 +52,13 @@ Als Flat-File-CMS bietet Bludit unvergleichliche Flexibilität und Geschwindigke
 3. Laden Sie das Verzeichnis `bludit` auf Ihren Webserver oder Ihr Hosting hoch.
 4. Besuchen Sie Ihre Domain (z. B. https://example.com/bludit/).
 5. Folgen Sie dem Bludit-Installer, um Ihre Website einzurichten.
+
+> **Hinweis — Betrieb hinter Cloudflare, nginx, Apache oder einem anderen Reverse Proxy:** Bludit liest die Client-IP ausschließlich aus `REMOTE_ADDR`. Proxy-Header wie `X-Forwarded-For` oder `CF-Connecting-IP` gelten auf PHP-Ebene als **nicht** vertrauenswürdig, da jeder Client sie fälschen kann. Wenn Ihre Website hinter einem Reverse Proxy läuft, konfigurieren Sie den Webserver so, dass er `REMOTE_ADDR` auf die echte Client-IP umschreibt, bevor PHP sie sieht. Andernfalls sperrt die Brute-Force-Sperrliste der Anmeldung den Proxy selbst (und damit nach genügend fehlgeschlagenen Anmeldungen alle Besucher aus), und die Besucherstatistik zählt den gesamten Datenverkehr als einen einzigen Besucher.
+>
+> - **Apache** — Aktivieren Sie [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html) und geben Sie die IP-Bereiche Ihres Proxys mit `RemoteIPTrustedProxy` an. Verwenden Sie für Cloudflare den Header `CF-Connecting-IP` und die unter [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) und [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6) veröffentlichten IP-Bereiche.
+> - **nginx** — Verwenden Sie das integrierte Modul [`ngx_http_realip_module`](https://nginx.org/en/docs/http/ngx_http_realip_module.html) mit `set_real_ip_from` + `real_ip_header`.
+>
+> Für direkte, localhost- oder Intranet-Installationen ist keine Konfiguration erforderlich.
 
 ## Schnelle Installation zum Testen
 
@@ -82,4 +98,4 @@ Falls gewünscht, können Sie auch eine einmalige Spende machen, um uns einen Ka
 
 ## Lizenz
 
-Bludit ist open-source-Software unter der [MIT-Lizenz](https://tldrlegal.com/license/mit-license).
+Bludit ist open-source-Software unter der [MIT-Lizenz](../../../LICENSE). Mitgelieferte Bibliotheken von Drittanbietern behalten ihre eigenen Lizenzen. Bludit PRO-Plugins und -Themes fallen nicht unter die MIT-Lizenz.

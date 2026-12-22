@@ -1,15 +1,24 @@
 # [Bludit](https://www.bludit.com/)
 
 [![English](https://img.shields.io/badge/Language-English-blue.svg)](README.md)
-[![Español](https://img.shields.io/badge/Language-Español-green.svg)](README.es.md)
-[![العربية](https://img.shields.io/badge/Language-العربية-yellow.svg)](README.ar.md)
-[![中文](https://img.shields.io/badge/Language-中文-red.svg)](README.zh.md)
-[![Français](https://img.shields.io/badge/Language-Français-purple.svg)](README.fr.md)
-[![Deutsch](https://img.shields.io/badge/Language-Deutsch-orange.svg)](README.de.md)
-[![हिंदी](https://img.shields.io/badge/Language-हिंदी-lightblue.svg)](README.hi.md)
-[![日本語](https://img.shields.io/badge/Language-日本語-pink.svg)](README.ja.md)
-[![Português](https://img.shields.io/badge/Language-Português-darkgreen.svg)](README.pt.md)
-[![Русский](https://img.shields.io/badge/Language-Русский-cyan.svg)](README.ru.md)
+[![Español](https://img.shields.io/badge/Language-Español-green.svg)](.github/i18n/readme/es.md)
+[![العربية](https://img.shields.io/badge/Language-العربية-yellow.svg)](.github/i18n/readme/ar.md)
+[![中文](https://img.shields.io/badge/Language-中文-red.svg)](.github/i18n/readme/zh.md)
+[![Français](https://img.shields.io/badge/Language-Français-purple.svg)](.github/i18n/readme/fr.md)
+[![Deutsch](https://img.shields.io/badge/Language-Deutsch-orange.svg)](.github/i18n/readme/de.md)
+[![हिंदी](https://img.shields.io/badge/Language-हिंदी-lightblue.svg)](.github/i18n/readme/hi.md)
+[![日本語](https://img.shields.io/badge/Language-日本語-pink.svg)](.github/i18n/readme/ja.md)
+[![Português](https://img.shields.io/badge/Language-Português-darkgreen.svg)](.github/i18n/readme/pt.md)
+[![Русский](https://img.shields.io/badge/Language-Русский-cyan.svg)](.github/i18n/readme/ru.md)
+[![Italiano](https://img.shields.io/badge/Language-Italiano-brightgreen.svg)](.github/i18n/readme/it.md)
+[![Türkçe](https://img.shields.io/badge/Language-Türkçe-red.svg)](.github/i18n/readme/tr.md)
+[![Polski](https://img.shields.io/badge/Language-Polski-crimson.svg)](.github/i18n/readme/pl.md)
+[![Nederlands](https://img.shields.io/badge/Language-Nederlands-ff6600.svg)](.github/i18n/readme/nl.md)
+[![Bahasa Indonesia](https://img.shields.io/badge/Language-Bahasa_Indonesia-teal.svg)](.github/i18n/readme/id.md)
+[![Tiếng Việt](https://img.shields.io/badge/Language-Tiếng_Việt-gold.svg)](.github/i18n/readme/vi.md)
+[![Українська](https://img.shields.io/badge/Language-Українська-0057b7.svg)](.github/i18n/readme/uk.md)
+[![한국어](https://img.shields.io/badge/Language-한국어-navy.svg)](.github/i18n/readme/ko.md)
+[![繁體中文](https://img.shields.io/badge/Language-繁體中文-maroon.svg)](.github/i18n/readme/zh-TW.md)
 
 Bludit the Simple, Fast, and Flexible CMS.
 
@@ -89,4 +98,4 @@ If you prefer, you can also make a one-time donation to buy us a coffee or beer.
 
 ## License
 
-Bludit is open source software licensed under the [MIT license](https://tldrlegal.com/license/mit-license).
+Bludit core is open source software licensed under the [MIT license](LICENSE). Bundled third-party libraries keep their own licenses. Bludit PRO plugins and themes are not covered by the MIT license.
