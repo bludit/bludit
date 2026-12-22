@@ -53,12 +53,12 @@ Como um CMS de arquivos planos, o Bludit oferece flexibilidade e velocidade inco
 4. Visite o seu domínio (ex.: https://example.com/bludit/).
 5. Siga o instalador do Bludit para configurar o seu site.
 
-> **Nota — uso atrás do Cloudflare, nginx, Apache ou outro proxy reverso:** o Bludit lê o IP do cliente somente de `REMOTE_ADDR`. Cabeçalhos de proxy como `X-Forwarded-For` ou `CF-Connecting-IP` **não** são considerados confiáveis na camada PHP, pois qualquer cliente pode falsificá-los. Se o seu site estiver atrás de um proxy reverso, configure o servidor web para reescrever `REMOTE_ADDR` com o IP real do cliente antes que o PHP o leia; caso contrário, a lista de bloqueio contra ataques de força bruta no login bloqueará o próprio proxy (impedindo o acesso de todos os visitantes após várias tentativas de login malsucedidas) e as estatísticas contarão todo o tráfego como um único visitante.
+> **Nota — uso atrás do Cloudflare, nginx, Apache ou outro proxy reverso:** o Bludit lê o IP do cliente somente de `REMOTE_ADDR`. Cabeçalhos de proxy como `X-Forwarded-For` ou `CF-Connecting-IP` **não** são considerados confiáveis na camada PHP, pois qualquer cliente pode falsificá-los. Se o seu site estiver atrás de um proxy reverso, configure o servidor web para reescrever `REMOTE_ADDR` com o IP real do cliente antes que o PHP o leia; caso contrário, a lista de bloqueio contra ataques de força bruta no login bloqueará o próprio proxy (impedindo que qualquer pessoa faça login após várias tentativas malsucedidas) e as estatísticas contarão todo o tráfego como um único visitante.
 >
-> - **Apache** — ative o [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html) e liste os intervalos de IP do seu proxy com `RemoteIPTrustedProxy`. Para o Cloudflare, use o cabeçalho `CF-Connecting-IP` e os intervalos de IP publicados em [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) e [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6).
+> - **Apache** — ative o [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html) e liste os intervalos de IP do seu proxy com `RemoteIPTrustedProxy`. Para o Cloudflare, use o cabeçalho `CF-Connecting-IP` e os intervalos de IP publicados em [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) e [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6). Se os visitantes estiverem em uma rede privada (intranet) atrás de um proxy que você controla, use `RemoteIPInternalProxy`, pois `RemoteIPTrustedProxy` ignora endereços privados de clientes.
 > - **nginx** — use o módulo integrado [`ngx_http_realip_module`](https://nginx.org/en/docs/http/ngx_http_realip_module.html) com `set_real_ip_from` + `real_ip_header`.
 >
-> Nenhuma configuração é necessária para instalações diretas, em localhost ou em intranet.
+> Nenhuma configuração é necessária para instalações diretas, em localhost ou em intranet sem proxy reverso.
 
 ## Instalação rápida para testes
 
@@ -79,7 +79,7 @@ As etapas a seguir são válidas para atualizar para qualquer versão do Bludit 
 2. **Lembre-se de qual versão do Bludit você está usando** para um possível rollback.
 3. **Baixe a versão mais recente** da [página oficial](https://www.bludit.com).
 4. **Extraia o arquivo zip**.
-5. **Substitua os arquivos existentes** pelos novos arquivos.
+5. **Substitua os arquivos existentes** pelos novos arquivos, mas **não exclua nem substitua a pasta `bl-content/`**: ela contém todo o seu conteúdo e suas configurações.
 6. **Limpe o cache do seu navegador**, e por favor leia a nota abaixo.
 7. **Faça login na área de administração** e verifique suas configurações.
 8. Concluído.

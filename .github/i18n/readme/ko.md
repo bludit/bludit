@@ -53,12 +53,12 @@ Bludit을 사용하면 단 몇 초 만에 나만의 웹사이트나 블로그를
 4. 도메인에 접속합니다(예: https://example.com/bludit/).
 5. Bludit 설치 프로그램의 안내에 따라 웹사이트를 설정합니다.
 
-> **참고 — Cloudflare, nginx, Apache 또는 다른 리버스 프록시 뒤에서 실행하는 경우:** Bludit은 클라이언트 IP를 `REMOTE_ADDR`에서만 읽습니다. `X-Forwarded-For`나 `CF-Connecting-IP` 같은 프록시 헤더는 어떤 클라이언트든 위조할 수 있으므로 PHP 계층에서 신뢰하지 **않습니다**. 사이트가 리버스 프록시 뒤에 있다면 PHP가 읽기 전에 `REMOTE_ADDR`를 실제 클라이언트 IP로 바꾸도록 웹 서버를 설정하세요. 그렇지 않으면 로그인 무차별 대입 차단 목록이 프록시 자체를 차단하고(로그인 실패가 일정 횟수를 넘으면 모든 방문자가 차단됨), 방문자 통계는 모든 트래픽을 한 명의 방문자로 집계합니다.
+> **참고 — Cloudflare, nginx, Apache 또는 다른 리버스 프록시 뒤에서 실행하는 경우:** Bludit은 클라이언트 IP를 `REMOTE_ADDR`에서만 읽습니다. `X-Forwarded-For`나 `CF-Connecting-IP` 같은 프록시 헤더는 어떤 클라이언트든 위조할 수 있으므로 PHP 계층에서 신뢰하지 **않습니다**. 사이트가 리버스 프록시 뒤에 있다면 PHP가 읽기 전에 `REMOTE_ADDR`를 실제 클라이언트 IP로 바꾸도록 웹 서버를 설정하세요. 그렇지 않으면 로그인 무차별 대입 차단 목록이 프록시 자체를 차단하고(로그인 실패가 일정 횟수를 넘으면 아무도 로그인할 수 없음), 방문자 통계는 모든 트래픽을 한 명의 방문자로 집계합니다.
 >
-> - **Apache** — [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html)를 활성화하고 `RemoteIPTrustedProxy`로 프록시의 IP 범위를 지정하세요. Cloudflare의 경우 `CF-Connecting-IP` 헤더와 [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) 및 [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6)에 게시된 IP 범위를 사용하세요.
+> - **Apache** — [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html)를 활성화하고 `RemoteIPTrustedProxy`로 프록시의 IP 범위를 지정하세요. Cloudflare의 경우 `CF-Connecting-IP` 헤더와 [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) 및 [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6)에 게시된 IP 범위를 사용하세요. 방문자가 직접 관리하는 프록시 뒤의 사설 네트워크(인트라넷)에 있다면 대신 `RemoteIPInternalProxy`를 사용하세요. `RemoteIPTrustedProxy`는 클라이언트의 사설 주소를 무시하기 때문입니다.
 > - **nginx** — 내장 모듈 [`ngx_http_realip_module`](https://nginx.org/en/docs/http/ngx_http_realip_module.html)을 `set_real_ip_from` + `real_ip_header`와 함께 사용하세요.
 >
-> 직접 연결, localhost 또는 인트라넷 환경에서는 설정이 필요하지 않습니다.
+> 리버스 프록시가 없는 직접 연결, localhost 또는 인트라넷 환경에서는 설정이 필요하지 않습니다.
 
 ## 테스트용 빠른 설치
 
@@ -79,7 +79,7 @@ docker run -d --name bludit -p 8000:80 bludit/docker:latest
 2. 롤백에 대비해 **현재 사용 중인 Bludit 버전을 기억해 두세요**.
 3. [공식 페이지](https://www.bludit.com)에서 **최신 버전을 다운로드하세요**.
 4. **zip 파일의 압축을 푸세요**.
-5. **기존 파일을** 새 파일로 교체하세요.
+5. **기존 파일을** 새 파일로 교체하되, **`bl-content/` 폴더는 삭제하거나 교체하지 마세요**. 모든 콘텐츠와 설정이 들어 있습니다.
 6. **브라우저 캐시를 지우고** 아래 참고 사항을 읽어 주세요.
 7. **관리자 영역에 로그인하여** 설정을 확인하세요.
 8. 완료되었습니다.

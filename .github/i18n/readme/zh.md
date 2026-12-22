@@ -53,12 +53,12 @@ Bludit - 简单、快速、灵活的CMS。
 4. 访问您的域名（例如，https://example.com/bludit/）。
 5. 按照Bludit安装程序设置您的网站。
 
-> **注意 — 在 Cloudflare、nginx、Apache 或其他反向代理之后运行：** Bludit 仅从 `REMOTE_ADDR` 读取客户端 IP。`X-Forwarded-For` 或 `CF-Connecting-IP` 等代理标头在 PHP 层**不**受信任，因为任何客户端都可以伪造它们。如果您的网站位于反向代理之后，请配置 Web 服务器，在 PHP 读取之前将 `REMOTE_ADDR` 重写为真实的客户端 IP；否则，登录防暴力破解黑名单会封禁代理本身（登录失败次数达到上限后，所有访问者都将无法访问），并且访问统计会把所有流量计为同一个访问者。
+> **注意 — 在 Cloudflare、nginx、Apache 或其他反向代理之后运行：** Bludit 仅从 `REMOTE_ADDR` 读取客户端 IP。`X-Forwarded-For` 或 `CF-Connecting-IP` 等代理标头在 PHP 层**不**受信任，因为任何客户端都可以伪造它们。如果您的网站位于反向代理之后，请配置 Web 服务器，在 PHP 读取之前将 `REMOTE_ADDR` 重写为真实的客户端 IP；否则，登录防暴力破解黑名单会封禁代理本身（登录失败次数达到上限后，所有人都将无法登录），并且访问统计会把所有流量计为同一个访问者。
 >
-> - **Apache** — 启用 [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html)，并使用 `RemoteIPTrustedProxy` 列出代理的 IP 范围。对于 Cloudflare，请使用标头 `CF-Connecting-IP` 以及 [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) 和 [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6) 上公布的 IP 范围。
+> - **Apache** — 启用 [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html)，并使用 `RemoteIPTrustedProxy` 列出代理的 IP 范围。对于 Cloudflare，请使用标头 `CF-Connecting-IP` 以及 [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) 和 [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6) 上公布的 IP 范围。如果访问者位于您所控制的代理之后的专用网络（内网）中，请改用 `RemoteIPInternalProxy`，因为 `RemoteIPTrustedProxy` 会忽略客户端的专用地址。
 > - **nginx** — 使用内置的 [`ngx_http_realip_module`](https://nginx.org/en/docs/http/ngx_http_realip_module.html) 模块，并配置 `set_real_ip_from` + `real_ip_header`。
 >
-> 直接部署、localhost 或内网部署无需任何配置。
+> 未使用反向代理的直接部署、localhost 或内网部署无需任何配置。
 
 ## 测试的快速安装
 
@@ -79,7 +79,7 @@ docker run -d --name bludit -p 8000:80 bludit/docker:latest
 2. **记住您正在使用的 Bludit 版本**，以便可能的回滚。
 3. **从[官方页面](https://www.bludit.com)下载最新版本**。
 4. **解压 zip 文件**。
-5. **用新文件替换现有文件**。
+5. **用新文件替换现有文件**，但**不要删除或替换 `bl-content/` 文件夹**：其中包含您的所有内容和设置。
 6. **清除浏览器缓存**，请阅读下面的注释。
 7. **登录管理区域**并检查您的设置。
 8. 完成。

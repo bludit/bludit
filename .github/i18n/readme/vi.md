@@ -53,12 +53,12 @@ Là một CMS dạng Flat-File, Bludit mang lại sự linh hoạt và tốc đ�
 4. Truy cập tên miền của bạn (ví dụ: https://example.com/bludit/).
 5. Làm theo trình cài đặt Bludit để thiết lập trang web.
 
-> **Lưu ý — chạy phía sau Cloudflare, nginx, Apache hoặc một reverse proxy khác:** Bludit chỉ đọc IP của máy khách từ `REMOTE_ADDR`. Các header proxy như `X-Forwarded-For` hoặc `CF-Connecting-IP` **không** được tin cậy ở tầng PHP vì bất kỳ máy khách nào cũng có thể giả mạo chúng. Nếu trang web của bạn nằm sau reverse proxy, hãy cấu hình máy chủ web để ghi lại `REMOTE_ADDR` thành IP thật của máy khách trước khi PHP đọc. Nếu không, danh sách chặn tấn công dò mật khẩu đăng nhập sẽ chặn chính proxy (khiến mọi khách truy cập bị khóa sau một số lần đăng nhập thất bại) và thống kê sẽ tính toàn bộ lưu lượng là một khách truy cập duy nhất.
+> **Lưu ý — chạy phía sau Cloudflare, nginx, Apache hoặc một reverse proxy khác:** Bludit chỉ đọc IP của máy khách từ `REMOTE_ADDR`. Các header proxy như `X-Forwarded-For` hoặc `CF-Connecting-IP` **không** được tin cậy ở tầng PHP vì bất kỳ máy khách nào cũng có thể giả mạo chúng. Nếu trang web của bạn nằm sau reverse proxy, hãy cấu hình máy chủ web để ghi lại `REMOTE_ADDR` thành IP thật của máy khách trước khi PHP đọc. Nếu không, danh sách chặn tấn công dò mật khẩu đăng nhập sẽ chặn chính proxy (khiến không ai có thể đăng nhập sau một số lần thử thất bại) và thống kê sẽ tính toàn bộ lưu lượng là một khách truy cập duy nhất.
 >
-> - **Apache** — bật [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html) và khai báo các dải IP của proxy bằng `RemoteIPTrustedProxy`. Với Cloudflare, hãy dùng header `CF-Connecting-IP` và các dải IP được công bố tại [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) và [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6).
+> - **Apache** — bật [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html) và khai báo các dải IP của proxy bằng `RemoteIPTrustedProxy`. Với Cloudflare, hãy dùng header `CF-Connecting-IP` và các dải IP được công bố tại [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) và [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6). Nếu khách truy cập ở trong mạng riêng (intranet) phía sau một proxy do bạn kiểm soát, hãy dùng `RemoteIPInternalProxy` thay thế, vì `RemoteIPTrustedProxy` bỏ qua địa chỉ riêng của máy khách.
 > - **nginx** — dùng mô-đun tích hợp sẵn [`ngx_http_realip_module`](https://nginx.org/en/docs/http/ngx_http_realip_module.html) với `set_real_ip_from` + `real_ip_header`.
 >
-> Không cần cấu hình khi triển khai trực tiếp, trên localhost hoặc mạng nội bộ.
+> Không cần cấu hình khi triển khai trực tiếp, trên localhost hoặc mạng nội bộ mà không có reverse proxy.
 
 ## Cài đặt nhanh để thử nghiệm
 
@@ -79,7 +79,7 @@ Các bước sau áp dụng khi nâng cấp lên bất kỳ phiên bản Bludit 
 2. **Ghi nhớ phiên bản Bludit bạn đang dùng** để có thể quay lại khi cần.
 3. **Tải phiên bản mới nhất** từ [trang chính thức](https://www.bludit.com).
 4. **Giải nén tệp zip**.
-5. **Thay thế các tệp hiện có** bằng các tệp mới.
+5. **Thay thế các tệp hiện có** bằng các tệp mới, nhưng **không xóa hoặc thay thế thư mục `bl-content/`**: thư mục này chứa toàn bộ nội dung và thiết lập của bạn.
 6. **Xóa bộ nhớ đệm của trình duyệt** và vui lòng đọc lưu ý bên dưới.
 7. **Đăng nhập vào khu vực quản trị** và kiểm tra các thiết lập.
 8. Hoàn tất.

@@ -53,12 +53,12 @@ Flat-File (düz dosya) bir CMS olan Bludit, üstün esneklik ve hız sunar. Mark
 4. Alan adınızı ziyaret edin (ör. https://example.com/bludit/).
 5. Web sitenizi kurmak için Bludit yükleyicisini izleyin.
 
-> **Not — Cloudflare, nginx, Apache veya başka bir ters proxy arkasında çalıştırma:** Bludit, istemci IP adresini yalnızca `REMOTE_ADDR` değerinden okur. `X-Forwarded-For` veya `CF-Connecting-IP` gibi proxy başlıklarına PHP katmanında **güvenilmez**, çünkü herhangi bir istemci bunları taklit edebilir. Siteniz bir ters proxy arkasındaysa web sunucusunu, PHP okumadan önce `REMOTE_ADDR` değerini gerçek istemci IP adresiyle değiştirecek şekilde yapılandırın. Aksi takdirde oturum açma kaba kuvvet engelleme listesi proxy'nin kendisini engeller (yeterli sayıda başarısız girişten sonra tüm ziyaretçiler engellenir) ve ziyaretçi istatistikleri tüm trafiği tek bir ziyaretçi olarak sayar.
+> **Not — Cloudflare, nginx, Apache veya başka bir ters proxy arkasında çalıştırma:** Bludit, istemci IP adresini yalnızca `REMOTE_ADDR` değerinden okur. `X-Forwarded-For` veya `CF-Connecting-IP` gibi proxy başlıklarına PHP katmanında **güvenilmez**, çünkü herhangi bir istemci bunları taklit edebilir. Siteniz bir ters proxy arkasındaysa web sunucusunu, PHP okumadan önce `REMOTE_ADDR` değerini gerçek istemci IP adresiyle değiştirecek şekilde yapılandırın. Aksi takdirde oturum açma kaba kuvvet engelleme listesi proxy'nin kendisini engeller (yeterli sayıda başarısız denemeden sonra hiç kimse oturum açamaz) ve ziyaretçi istatistikleri tüm trafiği tek bir ziyaretçi olarak sayar.
 >
-> - **Apache** — [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html) modülünü etkinleştirin ve proxy'nizin IP aralıklarını `RemoteIPTrustedProxy` ile belirtin. Cloudflare için `CF-Connecting-IP` başlığını ve [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) ile [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6) adreslerinde yayımlanan IP aralıklarını kullanın.
+> - **Apache** — [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html) modülünü etkinleştirin ve proxy'nizin IP aralıklarını `RemoteIPTrustedProxy` ile belirtin. Cloudflare için `CF-Connecting-IP` başlığını ve [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) ile [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6) adreslerinde yayımlanan IP aralıklarını kullanın. Ziyaretçiler, sizin denetiminizdeki bir proxy'nin arkasında özel bir ağdaysa (intranet) bunun yerine `RemoteIPInternalProxy` kullanın, çünkü `RemoteIPTrustedProxy` özel istemci adreslerini yok sayar.
 > - **nginx** — yerleşik [`ngx_http_realip_module`](https://nginx.org/en/docs/http/ngx_http_realip_module.html) modülünü `set_real_ip_from` + `real_ip_header` ile kullanın.
 >
-> Doğrudan, localhost veya intranet kurulumları için yapılandırma gerekmez.
+> Ters proxy kullanılmayan doğrudan, localhost veya intranet kurulumları için yapılandırma gerekmez.
 
 ## Test için hızlı kurulum
 
@@ -79,7 +79,7 @@ Aşağıdaki adımlar, aynı ana sürüm içindeki herhangi bir Bludit sürümü
 2. Olası bir geri dönüş için **hangi Bludit sürümünü kullandığınızı not edin**.
 3. [Resmi sayfadan](https://www.bludit.com) **en son sürümü indirin**.
 4. **Zip dosyasını çıkarın**.
-5. **Mevcut dosyaları** yeni dosyalarla değiştirin.
+5. **Mevcut dosyaları** yeni dosyalarla değiştirin, ancak **`bl-content/` klasörünü silmeyin veya değiştirmeyin**: tüm içeriğiniz ve ayarlarınız bu klasördedir.
 6. **Tarayıcı önbelleğinizi temizleyin** ve lütfen aşağıdaki notu okuyun.
 7. **Yönetim alanına giriş yapın** ve ayarlarınızı kontrol edin.
 8. Tamamlandı.

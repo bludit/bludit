@@ -53,12 +53,12 @@ Bluditを使えば、数秒で自分のウェブサイトやブログを作成�
 4. ドメインにアクセス（例: https://example.com/bludit/）。
 5. Bluditインストーラーに従ってサイトを設定。
 
-> **注意 — Cloudflare、nginx、Apache、その他のリバースプロキシの背後で運用する場合：** BluditはクライアントのIPを`REMOTE_ADDR`からのみ読み取ります。`X-Forwarded-For`や`CF-Connecting-IP`などのプロキシヘッダーは、どのクライアントでも偽装できるため、PHP側では信頼**しません**。サイトがリバースプロキシの背後にある場合は、PHPに渡る前に`REMOTE_ADDR`が実際のクライアントIPに書き換えられるようウェブサーバーを設定してください。設定しないと、ログインのブルートフォース対策のブロックリストがプロキシ自体をブロックし（ログイン失敗が一定回数に達すると全訪問者が締め出されます）、訪問者統計ではすべてのアクセスが1人の訪問者として集計されます。
+> **注意 — Cloudflare、nginx、Apache、その他のリバースプロキシの背後で運用する場合：** BluditはクライアントのIPを`REMOTE_ADDR`からのみ読み取ります。`X-Forwarded-For`や`CF-Connecting-IP`などのプロキシヘッダーは、どのクライアントでも偽装できるため、PHP側では信頼**しません**。サイトがリバースプロキシの背後にある場合は、PHPに渡る前に`REMOTE_ADDR`が実際のクライアントIPに書き換えられるようウェブサーバーを設定してください。設定しないと、ログインのブルートフォース対策のブロックリストがプロキシ自体をブロックし（ログイン失敗が一定回数に達すると誰もログインできなくなります）、訪問者統計ではすべてのアクセスが1人の訪問者として集計されます。
 >
-> - **Apache** — [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html)を有効にし、`RemoteIPTrustedProxy`でプロキシのIP範囲を指定します。Cloudflareの場合は、ヘッダー`CF-Connecting-IP`と、[cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4)および[cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6)で公開されているIP範囲を使用します。
+> - **Apache** — [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html)を有効にし、`RemoteIPTrustedProxy`でプロキシのIP範囲を指定します。Cloudflareの場合は、ヘッダー`CF-Connecting-IP`と、[cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4)および[cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6)で公開されているIP範囲を使用します。訪問者が自分の管理するプロキシの背後のプライベートネットワーク（イントラネット）にいる場合は、代わりに`RemoteIPInternalProxy`を使用してください。`RemoteIPTrustedProxy`はクライアントのプライベートアドレスを無視するためです。
 > - **nginx** — 組み込みの[`ngx_http_realip_module`](https://nginx.org/en/docs/http/ngx_http_realip_module.html)を`set_real_ip_from` + `real_ip_header`とともに使用します。
 >
-> 直接公開、localhost、イントラネットでの運用では設定は不要です。
+> リバースプロキシを使用しない直接公開、localhost、イントラネットでの運用では設定は不要です。
 
 ## テストのためのクイックインストール
 
@@ -79,7 +79,7 @@ docker run -d --name bludit -p 8000:80 bludit/docker:latest
 2. ロールバックに備えて、**使用中のBluditのバージョンを控えておいてください**。
 3. [公式ページ](https://www.bludit.com)から**最新バージョンをダウンロードします**。
 4. **zipファイルを展開します**。
-5. **既存のファイルを**新しいファイルに置き換えます。
+5. **既存のファイルを**新しいファイルに置き換えます。ただし、**`bl-content/`フォルダは削除も置き換えもしないでください**。すべてのコンテンツと設定が含まれています。
 6. **ブラウザのキャッシュをクリアし**、以下の注意をお読みください。
 7. **管理エリアにログインし**、設定を確認します。
 8. 完了です。

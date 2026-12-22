@@ -53,12 +53,12 @@ Sebagai CMS Flat-File, Bludit menawarkan fleksibilitas dan kecepatan yang luar b
 4. Kunjungi domain Anda (misalnya https://example.com/bludit/).
 5. Ikuti penginstal Bludit untuk menyiapkan situs web Anda.
 
-> **Catatan — berjalan di belakang Cloudflare, nginx, Apache, atau reverse proxy lain:** Bludit membaca IP klien hanya dari `REMOTE_ADDR`. Header proxy seperti `X-Forwarded-For` atau `CF-Connecting-IP` **tidak** dipercaya di lapisan PHP karena klien mana pun dapat memalsukannya. Jika situs Anda berada di belakang reverse proxy, konfigurasikan server web agar menulis ulang `REMOTE_ADDR` menjadi IP klien yang sebenarnya sebelum dibaca PHP. Jika tidak, daftar blokir brute-force pada login akan memblokir proxy itu sendiri (sehingga semua pengunjung terkunci setelah sejumlah login gagal) dan statistik pengunjung akan menghitung semua lalu lintas sebagai satu pengunjung.
+> **Catatan — berjalan di belakang Cloudflare, nginx, Apache, atau reverse proxy lain:** Bludit membaca IP klien hanya dari `REMOTE_ADDR`. Header proxy seperti `X-Forwarded-For` atau `CF-Connecting-IP` **tidak** dipercaya di lapisan PHP karena klien mana pun dapat memalsukannya. Jika situs Anda berada di belakang reverse proxy, konfigurasikan server web agar menulis ulang `REMOTE_ADDR` menjadi IP klien yang sebenarnya sebelum dibaca PHP. Jika tidak, daftar blokir brute-force pada login akan memblokir proxy itu sendiri (sehingga tidak ada yang bisa login setelah sejumlah percobaan gagal) dan statistik pengunjung akan menghitung semua lalu lintas sebagai satu pengunjung.
 >
-> - **Apache** — aktifkan [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html) dan cantumkan rentang IP proxy Anda dengan `RemoteIPTrustedProxy`. Untuk Cloudflare, gunakan header `CF-Connecting-IP` dan rentang IP yang dipublikasikan di [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) dan [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6).
+> - **Apache** — aktifkan [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html) dan cantumkan rentang IP proxy Anda dengan `RemoteIPTrustedProxy`. Untuk Cloudflare, gunakan header `CF-Connecting-IP` dan rentang IP yang dipublikasikan di [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) dan [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6). Jika pengunjung berada di jaringan privat (intranet) di belakang proxy yang Anda kendalikan, gunakan `RemoteIPInternalProxy` sebagai gantinya, karena `RemoteIPTrustedProxy` mengabaikan alamat privat klien.
 > - **nginx** — gunakan modul bawaan [`ngx_http_realip_module`](https://nginx.org/en/docs/http/ngx_http_realip_module.html) dengan `set_real_ip_from` + `real_ip_header`.
 >
-> Tidak diperlukan konfigurasi untuk pemasangan langsung, localhost, atau intranet.
+> Tidak diperlukan konfigurasi untuk pemasangan langsung, localhost, atau intranet tanpa reverse proxy.
 
 ## Instalasi cepat untuk pengujian
 
@@ -79,7 +79,7 @@ Langkah-langkah berikut berlaku untuk pembaruan ke versi Bludit mana pun dalam v
 2. **Ingat versi Bludit yang Anda gunakan** untuk kemungkinan kembali ke versi tersebut.
 3. **Unduh versi terbaru** dari [halaman resmi](https://www.bludit.com).
 4. **Ekstrak berkas zip**.
-5. **Ganti berkas yang ada** dengan berkas baru.
+5. **Ganti berkas yang ada** dengan berkas baru, tetapi **jangan hapus atau ganti folder `bl-content/`**: folder ini berisi semua konten dan pengaturan Anda.
 6. **Bersihkan cache peramban Anda**, dan harap baca catatan di bawah.
 7. **Masuk ke area admin** dan periksa pengaturan Anda.
 8. Selesai.
