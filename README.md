@@ -1,15 +1,24 @@
 # [Bludit](https://www.bludit.com/)
 
 [![English](https://img.shields.io/badge/Language-English-blue.svg)](README.md)
-[![Español](https://img.shields.io/badge/Language-Español-green.svg)](README.es.md)
-[![العربية](https://img.shields.io/badge/Language-العربية-yellow.svg)](README.ar.md)
-[![中文](https://img.shields.io/badge/Language-中文-red.svg)](README.zh.md)
-[![Français](https://img.shields.io/badge/Language-Français-purple.svg)](README.fr.md)
-[![Deutsch](https://img.shields.io/badge/Language-Deutsch-orange.svg)](README.de.md)
-[![हिंदी](https://img.shields.io/badge/Language-हिंदी-lightblue.svg)](README.hi.md)
-[![日本語](https://img.shields.io/badge/Language-日本語-pink.svg)](README.ja.md)
-[![Português](https://img.shields.io/badge/Language-Português-darkgreen.svg)](README.pt.md)
-[![Русский](https://img.shields.io/badge/Language-Русский-cyan.svg)](README.ru.md)
+[![Español](https://img.shields.io/badge/Language-Español-green.svg)](.github/i18n/readme/es.md)
+[![العربية](https://img.shields.io/badge/Language-العربية-yellow.svg)](.github/i18n/readme/ar.md)
+[![中文](https://img.shields.io/badge/Language-中文-red.svg)](.github/i18n/readme/zh.md)
+[![Français](https://img.shields.io/badge/Language-Français-purple.svg)](.github/i18n/readme/fr.md)
+[![Deutsch](https://img.shields.io/badge/Language-Deutsch-orange.svg)](.github/i18n/readme/de.md)
+[![हिंदी](https://img.shields.io/badge/Language-हिंदी-lightblue.svg)](.github/i18n/readme/hi.md)
+[![日本語](https://img.shields.io/badge/Language-日本語-pink.svg)](.github/i18n/readme/ja.md)
+[![Português](https://img.shields.io/badge/Language-Português-darkgreen.svg)](.github/i18n/readme/pt.md)
+[![Русский](https://img.shields.io/badge/Language-Русский-cyan.svg)](.github/i18n/readme/ru.md)
+[![Italiano](https://img.shields.io/badge/Language-Italiano-brightgreen.svg)](.github/i18n/readme/it.md)
+[![Türkçe](https://img.shields.io/badge/Language-Türkçe-red.svg)](.github/i18n/readme/tr.md)
+[![Polski](https://img.shields.io/badge/Language-Polski-crimson.svg)](.github/i18n/readme/pl.md)
+[![Nederlands](https://img.shields.io/badge/Language-Nederlands-ff6600.svg)](.github/i18n/readme/nl.md)
+[![Bahasa Indonesia](https://img.shields.io/badge/Language-Bahasa_Indonesia-teal.svg)](.github/i18n/readme/id.md)
+[![Tiếng Việt](https://img.shields.io/badge/Language-Tiếng_Việt-gold.svg)](.github/i18n/readme/vi.md)
+[![Українська](https://img.shields.io/badge/Language-Українська-0057b7.svg)](.github/i18n/readme/uk.md)
+[![한국어](https://img.shields.io/badge/Language-한국어-navy.svg)](.github/i18n/readme/ko.md)
+[![繁體中文](https://img.shields.io/badge/Language-繁體中文-maroon.svg)](.github/i18n/readme/zh-TW.md)
 
 Bludit the Simple, Fast, and Flexible CMS.
 
@@ -44,12 +53,12 @@ As a Flat-File CMS, Bludit offers unparalleled flexibility and speed. Plus, with
 4. Visit your domain (e.g., https://example.com/bludit/).
 5. Follow the Bludit Installer to set up your website.
 
-> **Note — running behind Cloudflare, nginx, Apache or another reverse proxy:** Bludit reads the client IP from `REMOTE_ADDR` only. Proxy headers like `X-Forwarded-For` or `CF-Connecting-IP` are **not** trusted at the PHP layer because any client can forge them. If your site sits behind a reverse proxy, configure the webserver to rewrite `REMOTE_ADDR` to the real client IP before PHP sees it — otherwise the login brute-force blocklist will block the proxy itself (locking out every visitor after enough failed logins) and visitor statistics will count all traffic as a single visitor.
+> **Note — running behind Cloudflare, nginx, Apache or another reverse proxy:** Bludit reads the client IP from `REMOTE_ADDR` only. Proxy headers like `X-Forwarded-For` or `CF-Connecting-IP` are **not** trusted at the PHP layer because any client can forge them. If your site sits behind a reverse proxy, configure the webserver to rewrite `REMOTE_ADDR` to the real client IP before PHP sees it — otherwise the login brute-force blocklist will block the proxy itself (locking everyone out of the login after enough failed attempts) and visitor statistics will count all traffic as a single visitor.
 >
-> - **Apache** — enable [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html) and list your upstream's IP ranges with `RemoteIPTrustedProxy`. For Cloudflare, use the header `CF-Connecting-IP` and the IP ranges published at [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) and [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6).
+> - **Apache** — enable [`mod_remoteip`](https://httpd.apache.org/docs/current/mod/mod_remoteip.html) and list your upstream's IP ranges with `RemoteIPTrustedProxy`. For Cloudflare, use the header `CF-Connecting-IP` and the IP ranges published at [cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4) and [cloudflare.com/ips-v6](https://www.cloudflare.com/ips-v6). If the visitors are on a private network (intranet) behind a proxy you control, use `RemoteIPInternalProxy` instead, because `RemoteIPTrustedProxy` ignores private client addresses.
 > - **nginx** — use the built-in [`ngx_http_realip_module`](https://nginx.org/en/docs/http/ngx_http_realip_module.html) with `set_real_ip_from` + `real_ip_header`.
 >
-> No configuration is needed for direct / localhost / intranet deployments.
+> No configuration is needed for direct / localhost / intranet deployments without a reverse proxy.
 
 ## Quick installation for testing
 
@@ -70,7 +79,7 @@ The following steps are valid for upgrading to any version of Bludit from the sa
 2. **Remember which version of Bludit you are using** for a possible roll-back.
 3. **Download the latest version** from the [official page](https://www.bludit.com).
 4. **Extract the zip file**.
-5. **Replace existing files** with the new files.
+5. **Replace existing files** with the new files, but **do not delete or replace the `bl-content/` folder**: it contains all your content and settings.
 6. **Clean your browser cache**, and please read the note below.
 7. **Log into the admin area** and check your settings.
 8. Done.
@@ -89,4 +98,4 @@ If you prefer, you can also make a one-time donation to buy us a coffee or beer.
 
 ## License
 
-Bludit is open source software licensed under the [MIT license](https://tldrlegal.com/license/mit-license).
+Bludit core is open source software licensed under the [MIT license](LICENSE). Bundled third-party libraries keep their own licenses. Bludit PRO plugins and themes are not covered by the MIT license.
