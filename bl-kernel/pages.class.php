@@ -764,7 +764,7 @@ class Pages extends dbJSON
 	function getByUUID($uuid)
 	{
 		foreach ($this->db as $key => $value) {
-			if ($value['uuid'] == $uuid) {
+			if ($value['uuid'] === $uuid) {
 				return $key;
 			}
 		}
