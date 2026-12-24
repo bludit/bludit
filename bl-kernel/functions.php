@@ -444,9 +444,14 @@ function createPage($args)
   // Only the autosave of the same user, the uuid comes from the request
   if (isset($args['uuid'])) {
     $autosaveKey = $pages->getByUUID('autosave-' . $args['uuid']);
-    if (!empty($autosaveKey) && ($pages->db[$autosaveKey]['username'] === $args['username'])) {
-      Log::set('Function createPage()' . LOG_SEP . 'Autosave deleted for ' . $args['title'], LOG_TYPE_INFO);
-      deletePage($autosaveKey, false);
+    if (!empty($autosaveKey)) {
+      if ($pages->db[$autosaveKey]['username'] === (string) $args['username']) {
+        Log::set('Function createPage()' . LOG_SEP . 'Autosave deleted for ' . $args['title'], LOG_TYPE_INFO);
+        deletePage($autosaveKey, false);
+      } else {
+        // The uuid belongs to the unsaved page of another user, a new one is generated
+        unset($args['uuid']);
+      }
     }
   }
 
