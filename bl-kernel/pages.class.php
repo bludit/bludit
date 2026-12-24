@@ -815,9 +815,10 @@ class Pages extends dbJSON
 	}
 
 	// Returns TRUE if the key is an existing first-level page, the pages that can be a parent
+	// The key can be an integer, PHP converts the numeric keys of an array, like 2024
 	public function isParent($key)
 	{
-		return is_string($key) && isset($this->db[$key]) && strpos($key, '/') === false;
+		return is_scalar($key) && isset($this->db[$key]) && strpos((string) $key, '/') === false;
 	}
 
 	// Generate a valid Key/Slug
@@ -833,7 +834,7 @@ class Pages extends dbJSON
 		// cleanURL can return empty string, and the slug can not be . or ..
 		// because the key is used as a directory name
 		$slug = Text::cleanUrl($text);
-		if (Text::isEmpty($slug) || $slug === '.' || $slug === '..') {
+		if ($slug === '' || $slug === '.' || $slug === '..') {
 			$slug = $L->g('empty');
 		}
 
@@ -841,6 +842,11 @@ class Pages extends dbJSON
 			$newKey = $slug;
 		} else {
 			$newKey = Text::cleanUrl($parent) . '/' . $slug;
+		}
+
+		// The key can not be 0, PHP takes it as empty
+		if (Text::isEmpty($newKey)) {
+			$newKey = $L->g('empty');
 		}
 
 		if ($newKey !== $oldKey) {
