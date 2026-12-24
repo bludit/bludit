@@ -818,7 +818,7 @@ class Pages extends dbJSON
 	// The key can be an integer, PHP converts the numeric keys of an array, like 2024
 	public function isParent($key)
 	{
-		return is_scalar($key) && isset($this->db[$key]) && strpos((string) $key, '/') === false;
+		return (is_string($key) || is_int($key)) && isset($this->db[$key]) && strpos((string) $key, '/') === false;
 	}
 
 	// Generate a valid Key/Slug
