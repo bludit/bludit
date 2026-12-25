@@ -179,7 +179,7 @@ class pluginAPI extends Plugin
 
 		// (GET) /api/pages
 		if (($method === 'GET') && ($parameters[0] === 'pages') && empty($parameters[1])) {
-			$data = $this->getPages($inputs);
+			$data = $this->getPages($inputs, $writePermissions);
 		}
 		// (GET) /api/pages/<key>
 		elseif (($method === 'GET') && ($parameters[0] === 'pages') && !empty($parameters[1])) {
@@ -187,6 +187,7 @@ class pluginAPI extends Plugin
 			if (isset($parameters[2])) {
 				$pageKey = $parameters[1] . '/' . $parameters[2];
 			}
+			$this->onlyPublicPage($pageKey, $writePermissions);
 			$data = $this->getPage($pageKey);
 		}
 		// (PUT) /api/pages/<key>
@@ -279,6 +280,7 @@ class pluginAPI extends Plugin
 			if (!$this->isValidPageKey($pageKey)) {
 				$this->response(400, 'Bad Request', array('message' => 'Invalid page key.'));
 			}
+			$this->onlyPublicPage($pageKey, $writePermissions);
 			$data = $this->getFiles($pageKey);
 		}
 		// (POST) /api/files/<page-key>
@@ -305,6 +307,18 @@ class pluginAPI extends Plugin
 
 	// PRIVATE METHODS
 	// ----------------------------------------------------------------------------
+
+	// The API token is public, sites embed it in the front-end, so without
+	// the authentication token a page that the site doesn't show (draft,
+	// scheduled, autosave) is not found, the same as on the site
+	private function onlyPublicPage($pageKey, $writePermissions)
+	{
+		global $pages;
+
+		if (!$writePermissions && !$pages->isPublic($pageKey)) {
+			$this->response(404, 'Not Found', array('status' => '1', 'message' => 'Page not found.'));
+		}
+	}
 
 	// Validate page key to prevent path traversal (CWE-22)
 	private function isValidPageKey($pageKey)
@@ -576,7 +590,7 @@ class pluginAPI extends Plugin
 		);
 	}
 
-	private function getPages($args)
+	private function getPages($args, $writePermissions)
 	{
 		global $pages;
 
@@ -587,6 +601,12 @@ class pluginAPI extends Plugin
 		$sticky 	= (isset($args['sticky']) ? $args['sticky'] == 'true' : false);
 		$scheduled 	= (isset($args['scheduled']) ? $args['scheduled'] == 'true' : false);
 		$untagged 	= (isset($args['untagged']) ? $args['untagged'] == 'true' : false);
+
+		// Drafts and scheduled pages are not public, only with the authentication token
+		if (!$writePermissions) {
+			$draft = false;
+			$scheduled = false;
+		}
 
 		$numberOfItems = (isset($args['numberOfItems']) ? (int)$args['numberOfItems'] : (int)$this->getValue('numberOfItems'));
 		$pageNumber = (isset($args['pageNumber']) ? (int)$args['pageNumber'] : 1);
