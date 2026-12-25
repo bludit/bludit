@@ -441,11 +441,17 @@ function createPage($args)
   }
 
   // Check if the autosave page exists for this new page and delete it
+  // Only the autosave of the same user, the uuid comes from the request
   if (isset($args['uuid'])) {
     $autosaveKey = $pages->getByUUID('autosave-' . $args['uuid']);
     if (!empty($autosaveKey)) {
-      Log::set('Function createPage()' . LOG_SEP . 'Autosave deleted for ' . $args['title'], LOG_TYPE_INFO);
-      deletePage($autosaveKey, false);
+      if ($pages->db[$autosaveKey]['username'] === (string) $args['username']) {
+        Log::set('Function createPage()' . LOG_SEP . 'Autosave deleted for ' . $args['title'], LOG_TYPE_INFO);
+        deletePage($autosaveKey, false);
+      } else {
+        // The uuid belongs to the unsaved page of another user, a new one is generated
+        unset($args['uuid']);
+      }
     }
   }
 
@@ -508,8 +514,9 @@ function editPage($args)
     return false;
   }
 
-  // Check if the autosave/preview page exists for this new page and delete it
-  if (isset($args['uuid'])) {
+  // Check if the autosave/preview page exists for this page and delete it
+  // Only when the uuid sent is the uuid of the page edited, the uuid comes from the request
+  if (isset($args['uuid']) && ($args['uuid'] === $pages->getUUID($args['key']))) {
     $autosaveKey = $pages->getByUUID('autosave-' . $args['uuid']);
     if ($autosaveKey) {
       Log::set('Function editPage()' . LOG_SEP . 'Autosave/Preview deleted for ' . $autosaveKey, LOG_TYPE_INFO);
