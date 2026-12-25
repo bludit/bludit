@@ -113,8 +113,9 @@ class Pages extends dbJSON
 
 		// Parent
 		// This variable is not belong to the database so is not defined in $row
+		// The parent must be an existing first-level page, anything else is ignored
 		$parent = '';
-		if (!empty($args['parent'])) {
+		if (!empty($args['parent']) && $this->isParent($args['parent'])) {
 			$parent = $args['parent'];
 			// The children take the type of the parent, except the drafts,
 			// a draft is not public until the user publishes it
@@ -245,8 +246,9 @@ class Pages extends dbJSON
 
 		// Parent
 		// This variable is not belong to the database so is not defined in $row
+		// The parent must be an existing first-level page, anything else is ignored
 		$parent = '';
-		if (!empty($args['parent'])) {
+		if (!empty($args['parent']) && $this->isParent($args['parent'])) {
 			$parent = $args['parent'];
 			// The children take the type of the parent, except the drafts,
 			// a draft is not public until the user publishes it
@@ -813,6 +815,13 @@ class Pages extends dbJSON
 		return false;
 	}
 
+	// Returns TRUE if the key is an existing first-level page, the pages that can be a parent
+	// The key can be an integer, PHP converts the numeric keys of an array, like 2024
+	public function isParent($key)
+	{
+		return (is_string($key) || is_int($key)) && isset($this->db[$key]) && strpos((string) $key, '/') === false;
+	}
+
 	// Generate a valid Key/Slug
 	public function generateKey($text, $parent = false, $returnSlug = false, $oldKey = '')
 	{
@@ -823,13 +832,20 @@ class Pages extends dbJSON
 			$text = $L->g('empty');
 		}
 
-		if (Text::isEmpty($parent)) {
-			$newKey = Text::cleanUrl($text);
-		} else {
-			$newKey = Text::cleanUrl($parent) . '/' . Text::cleanUrl($text);
+		// cleanURL can return empty string, and the slug can not be . or ..
+		// because the key is used as a directory name
+		$slug = Text::cleanUrl($text);
+		if ($slug === '' || $slug === '.' || $slug === '..') {
+			$slug = $L->g('empty');
 		}
 
-		// cleanURL can return empty string
+		if (Text::isEmpty($parent)) {
+			$newKey = $slug;
+		} else {
+			$newKey = Text::cleanUrl($parent) . '/' . $slug;
+		}
+
+		// The key can not be 0, PHP takes it as empty
 		if (Text::isEmpty($newKey)) {
 			$newKey = $L->g('empty');
 		}
