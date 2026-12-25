@@ -94,8 +94,7 @@ chmod(PATH_UPLOADS_PROFILES.$filename, 0644);
 
 ajaxResponse(0, 'Image uploaded.', array(
 	'filename'=>$filename,
-	'absoluteURL'=>DOMAIN_UPLOADS_PROFILES.$filename,
-	'absolutePath'=>PATH_UPLOADS_PROFILES.$filename
+	'absoluteURL'=>DOMAIN_UPLOADS_PROFILES.$filename
 ));
 
 ?>
