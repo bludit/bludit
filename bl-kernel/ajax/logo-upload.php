@@ -91,6 +91,5 @@ $site->set(array('logo' => $filename));
 
 ajaxResponse(0, 'Image uploaded.', array(
 	'filename' => $filename,
-	'absoluteURL' => DOMAIN_UPLOADS . $filename,
-	'absolutePath' => PATH_UPLOADS . $filename
+	'absoluteURL' => DOMAIN_UPLOADS . $filename
 ));
