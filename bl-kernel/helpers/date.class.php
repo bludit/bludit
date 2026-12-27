@@ -114,10 +114,11 @@ class Date {
 			$date_time_zone = new DateTimeZone($timezone_identifier);
 			$date_time = new DateTime('now', $date_time_zone);
 
-			$hours = floor($date_time_zone->getOffset($date_time) / 3600);
-			$mins = floor(($date_time_zone->getOffset($date_time) - ($hours*3600)) / 60);
+			$offset = $date_time_zone->getOffset($date_time);
+			$hours = intdiv(abs($offset), 3600);
+			$mins = intdiv(abs($offset) % 3600, 60);
 
-			$hours = 'GMT' . ($hours < 0 ? $hours : '+'.$hours);
+			$hours = 'GMT' . ($offset < 0 ? '-' : '+') . $hours;
 			$mins = ($mins > 0 ? $mins : '0'.$mins);
 
 			$text = str_replace("_"," ",$timezone_identifier);
