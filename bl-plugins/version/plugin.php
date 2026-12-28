@@ -71,7 +71,7 @@ class pluginVersion extends Plugin
 			// Updates of Bludit, core.json describes the last release of Bludit
 			// and it's signed, the signatures are verified with these public
 			// keys before trusting it, see Signature::open()
-			define('CORE_UPDATE_URL', 'https://bludit.com/release/core.json');
+			define('CORE_UPDATE_URL', 'https://www.bludit.com/release/core.json');
 			define('CORE_UPDATE_PUBLIC_KEYS', array(
 				'ed25519' => 'dJ2D9E+nfvZEweRZOsaXNZ67uMtw5LfrN2Jfitt9rqg=',
 				'ecdsa-p256-sha256' => 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQCVu3rN4op8RC9WljqMEquETdj64azOu3oxLHF3jiRTM5P0hO5lrAuS+SJd9mqJwagu9ithETKwo5aK6SLHndA=='
@@ -91,7 +91,7 @@ class pluginVersion extends Plugin
 
 			// Hosts allowed to download the releases of Bludit from
 			$GLOBALS['CORE_UPDATE_ALLOWED_HOSTS'] = array(
-				'bludit.com'
+				'www.bludit.com'
 			);
 		}
 
