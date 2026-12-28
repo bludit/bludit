@@ -6,7 +6,7 @@
 	}
 
 	<?php if (Alert::defined()): ?>
-	setTimeout(function(){ showAlert("<?php echo Alert::get() ?>") }, 500);
+	setTimeout(function(){ showAlert(<?php echo json_encode(Alert::get(), JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) ?>) }, 500);
 	<?php endif; ?>
 
 	$(window).click(function() {

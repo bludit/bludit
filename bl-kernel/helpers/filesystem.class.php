@@ -102,6 +102,7 @@ class Filesystem
 
 	// Copy recursive a directory to another
 	// If the destination directory not exists is created
+	// Returns FALSE when a file can't be copied, for example when the disk is full
 	// $source = /home/diego/example or /home/diego/example/
 	// $destination = /home/diego/newplace or /home/diego/newplace/
 	public static function copyRecursive($source, $destination, $skipDirectory = false)
@@ -131,8 +132,8 @@ class Filesystem
 			if ($skipDirectory !== $currentDirectory) {
 				if ($item->isDir()) {
 					@mkdir($destination . DS . $iterator->getSubPathName());
-				} else {
-					copy($item, $destination . DS . $iterator->getSubPathName());
+				} elseif (!copy($item, $destination . DS . $iterator->getSubPathName())) {
+					return false;
 				}
 			}
 		}
