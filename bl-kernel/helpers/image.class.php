@@ -21,7 +21,23 @@ class Image {
         $this->width  = imagesx($this->image);
         $this->height = imagesy($this->image);
 
+        // *** Photos from phones are stored rotated, the EXIF orientation tells how to show them
+        $orientation = $this->getOrientation($fileName);
+
+        // *** Orientations 5 to 8 turn the image on its side, so the new width and height are swapped
+        if ($orientation >= 5) {
+            list($newWidth, $newHeight) = array($newHeight, $newWidth);
+            if ($option == 'portrait') {
+                $option = 'landscape';
+            } elseif ($option == 'landscape') {
+                $option = 'portrait';
+            }
+        }
+
         $this->resizeImage($newWidth, $newHeight, $option);
+
+        // *** Rotate after the resize, it needs much less memory than rotating the original photo
+        $this->applyOrientation($orientation);
         return true;
     }
 
@@ -137,6 +153,35 @@ class Image {
                 break;
         }
         return $img;
+    }
+
+    // Returns the EXIF orientation of a JPEG, from 1 to 8, 1 is the normal one
+    // The PHP module exif is optional, without it all the images are taken as normal
+    private function getOrientation($file)
+    {
+        $extension = strtolower(strrchr($file, '.'));
+        if (!in_array($extension, array('.jpg', '.jpeg')) || !function_exists('exif_read_data')) {
+            return 1;
+        }
+
+        $exif = @exif_read_data($file);
+        $orientation = isset($exif['Orientation']) ? (int) $exif['Orientation'] : 1;
+        return ($orientation >= 1 && $orientation <= 8) ? $orientation : 1;
+    }
+
+    private function applyOrientation($orientation)
+    {
+        // *** Degrees counterclockwise for each orientation
+        $angles = array(3 => 180, 4 => 180, 5 => -90, 6 => -90, 7 => 90, 8 => 90);
+        if (isset($angles[$orientation])) {
+            $this->imageResized = imagerotate($this->imageResized, $angles[$orientation], 0);
+            imagesavealpha($this->imageResized, true);
+        }
+
+        // *** These orientations are also mirrored
+        if (in_array($orientation, array(2, 4, 5, 7))) {
+            imageflip($this->imageResized, IMG_FLIP_HORIZONTAL);
+        }
     }
 
     private function resizeImage($newWidth, $newHeight, $option)
