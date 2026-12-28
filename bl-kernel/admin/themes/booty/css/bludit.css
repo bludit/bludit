@@ -734,6 +734,7 @@ body.login {
 .status-draft     { --tile-color: var(--color-warning); --tile-tint: var(--tint-warning); }
 .status-scheduled { --tile-color: var(--primary-blue);  --tile-tint: var(--primary-blue-hover-bg); }
 .status-static    { --tile-color: var(--color-static);  --tile-tint: var(--tint-static); }
+.status-pro       { --tile-color: var(--color-static);  --tile-tint: var(--tint-static); }
 .status-visits    { --tile-color: var(--color-static);  --tile-tint: var(--tint-static); }
 
 /* Visits of the last 7 days */
