@@ -303,6 +303,11 @@ class PluginInstaller {
 	{
 		global $L;
 
+		// Needed by declaredClassName()
+		if (!extension_loaded('tokenizer')) {
+			return self::fail($L->g('The PHP extension tokenizer is required to install plugins'));
+		}
+
 		$staging = self::extract($zipFile, PLUGINS_MAX_UNCOMPRESSED_SIZE);
 		if ($staging === false) {
 			return false;
