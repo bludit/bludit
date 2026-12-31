@@ -7,34 +7,6 @@
  * Bludit is opensource software licensed under the MIT license.
 */
 
-// Check PHP version
-if (version_compare(phpversion(), '8.0', '<')) {
-	$errorText = 'Current PHP version ' . phpversion() . ', you need >= 8.0.';
-	error_log('[ERROR] ' . $errorText, 0);
-	exit($errorText);
-}
-
-// Check PHP modules
-$modulesRequired = array('mbstring', 'json', 'gd', 'dom', 'session', 'fileinfo');
-$modulesRequiredExit = false;
-$modulesRequiredMissing = '';
-foreach ($modulesRequired as $module) {
-	if (!extension_loaded($module)) {
-		$errorText = 'PHP module <b>' . $module . '</b> is not installed.';
-		error_log('[ERROR] ' . $errorText, 0);
-
-		$modulesRequiredExit = true;
-		$modulesRequiredMissing .= $errorText . PHP_EOL;
-	}
-}
-if ($modulesRequiredExit) {
-	echo 'PHP modules missing:';
-	echo $modulesRequiredMissing;
-	echo '';
-	echo '<a href="https://docs.bludit.com/en/getting-started/requirements">Please read Bludit requirements</a>.';
-	exit(0);
-}
-
 // Security constant
 define('BLUDIT', true);
 
@@ -117,14 +89,35 @@ define('EXTREME_FRIENDLY_URL', true);
 // Default language file
 define('DEFAULT_LANGUAGE_FILE', 'en.json');
 
+// Directory permissions
+define('DIR_PERMISSIONS', 0755);
+
+// Check the requirements, this goes before any code that needs the PHP modules.
+// When a required check fails the installer stops here and shows the table of checks.
+// When only a recommended one fails, the table is shown on the first page and the user can continue.
+$checks = checkSystem();
+$firstPage = $_SERVER['REQUEST_METHOD'] == 'GET' && !isset($_GET['language']) && !isset($_GET['demo']) && !isset($_GET['continue']);
+$requiredFailed = false;
+$recommendedFailed = false;
+foreach ($checks as $check) {
+	if (!$check['passed']) {
+		if ($check['required']) {
+			$requiredFailed = true;
+		} else {
+			$recommendedFailed = true;
+		}
+	}
+}
+if ($requiredFailed || ($recommendedFailed && $firstPage && !alreadyInstalled())) {
+	showChecks($checks, !$requiredFailed);
+	exit;
+}
+
 // Set internal character encoding
 mb_internal_encoding(CHARSET);
 
 // Set HTTP output character encoding
 mb_http_output(CHARSET);
-
-// Directory permissions
-define('DIR_PERMISSIONS', 0755);
 
 // --- PHP Classes ---
 include(PATH_ABSTRACT . 'dbjson.class.php');
@@ -199,13 +192,55 @@ function alreadyInstalled()
 	return file_exists(PATH_DATABASES . 'site.php');
 }
 
-// Check write permissions and .htaccess file
+// Check the requirements: PHP version, PHP modules, write permissions and rewrite rules.
+// Returns all the checks, passed or not, the recommended ones do not block the installation. It runs before the classes are loaded and maybe
+// with modules missing, use only basic PHP functions here and in showChecks().
 function checkSystem()
 {
-	$output = array();
+	$checks = array();
 
-	// Try to create .htaccess
-	$htaccessContent = 'AddDefaultCharset UTF-8
+	$checks[] = array(
+		'name' => 'PHP 8.0 or higher',
+		'required' => true,
+		'passed' => version_compare(phpversion(), '8.0', '>='),
+		'solution' => 'The server is running PHP ' . phpversion() . '. Upgrade PHP on the server or select a newer version in the control panel of your hosting.',
+		'link' => 'https://docs.bludit.com/en/getting-started/requirements'
+	);
+
+	// Module => package that provides it on Debian and Ubuntu
+	$modulesRequired = array(
+		'mbstring' => 'php-mbstring',
+		'json' => 'php-common',
+		'gd' => 'php-gd',
+		'dom' => 'php-xml',
+		'session' => 'php-common',
+		'fileinfo' => 'php-common'
+	);
+	foreach ($modulesRequired as $module => $package) {
+		$checks[] = array(
+			'name' => 'PHP module ' . $module,
+			'required' => true,
+			'passed' => extension_loaded($module),
+			'solution' => 'Enable the module <code>' . $module . '</code> in the control panel of your hosting, or install it and restart the web server or PHP-FPM. On Debian and Ubuntu it is in the package <code>' . $package . '</code>.',
+			'link' => 'https://docs.bludit.com/en/getting-started/requirements'
+		);
+	}
+
+	// The next checks write files, they are only for a new installation
+	if (!alreadyInstalled()) {
+		// Try to create the directory content
+		@mkdir(PATH_CONTENT, DIR_PERMISSIONS, true);
+
+		$checks[] = array(
+			'name' => 'Directory bl-content is writable',
+			'required' => true,
+			'passed' => is_writable(PATH_CONTENT),
+			'solution' => 'Give write permissions on the directory <code>bl-content</code> to the user of the web server, for example <code>www-data</code>.',
+			'link' => 'https://docs.bludit.com/en/how-to/installation-on-gnu-linux'
+		);
+
+		// Try to create .htaccess, only Apache and LiteSpeed use it
+		$htaccessContent = 'AddDefaultCharset UTF-8
 
 <IfModule mod_rewrite.c>
 
@@ -227,37 +262,490 @@ RewriteRule ^(.*) index.php [PT,L,E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
 </IfModule>';
 
-	if (!file_put_contents(PATH_ROOT . '.htaccess', $htaccessContent)) {
-		if (!empty($_SERVER['SERVER_SOFTWARE'])) {
-			$webserver = Text::lowercase($_SERVER['SERVER_SOFTWARE']);
-			if (Text::stringContains($webserver, 'apache') || Text::stringContains($webserver, 'litespeed')) {
-				$errorText = 'Missing file, upload the file .htaccess';
-				error_log('[ERROR] ' . $errorText, 0);
-				array_push($output, $errorText);
+		$htaccessCreated = @file_put_contents(PATH_ROOT . '.htaccess', $htaccessContent);
+		$webserver = empty($_SERVER['SERVER_SOFTWARE']) ? '' : $_SERVER['SERVER_SOFTWARE'];
+		if (stripos($webserver, 'apache') !== false || stripos($webserver, 'litespeed') !== false) {
+			$checks[] = array(
+				'name' => 'File .htaccess is writable',
+				'required' => true,
+				'passed' => (bool) $htaccessCreated,
+				'solution' => 'Give write permissions on the file <code>.htaccess</code>, or on the directory of Bludit if the file does not exist, to the user of the web server.',
+				'link' => 'https://docs.bludit.com/en/webservers/apache'
+			);
+		}
+
+		// Only available when PHP runs as an Apache module
+		if (function_exists('apache_get_modules')) {
+			$checks[] = array(
+				'name' => 'Apache module mod_rewrite',
+				'required' => true,
+				'passed' => in_array('mod_rewrite', apache_get_modules()),
+				'solution' => 'Enable the module and restart Apache. On Debian and Ubuntu run <code>a2enmod rewrite</code>.',
+				'link' => 'https://docs.bludit.com/en/webservers/apache'
+			);
+		}
+	}
+
+	// Recommended modules, Bludit works without them but some features do not
+	$checks[] = array(
+		'name' => 'PHP module curl',
+		'required' => false,
+		'passed' => extension_loaded('curl'),
+		'solution' => 'Needed to download plugins and updates of Bludit. On Debian and Ubuntu it is in the package <code>php-curl</code>.',
+		'link' => 'https://www.php.net/manual/en/book.curl.php'
+	);
+	$checks[] = array(
+		'name' => 'PHP module zip',
+		'required' => false,
+		'passed' => extension_loaded('zip'),
+		'solution' => 'Needed to install plugins and updates of Bludit. On Debian and Ubuntu it is in the package <code>php-zip</code>.',
+		'link' => 'https://www.php.net/manual/en/book.zip.php'
+	);
+	$checks[] = array(
+		'name' => 'PHP module sodium or openssl',
+		'required' => false,
+		'passed' => extension_loaded('sodium') || extension_loaded('openssl'),
+		'solution' => 'Needed to verify the signature of plugins and updates of Bludit. One of the two is enough, enable it in the control panel of your hosting or in the PHP configuration.',
+		'link' => 'https://www.php.net/manual/en/book.sodium.php'
+	);
+	$checks[] = array(
+		'name' => 'PHP module tokenizer',
+		'required' => false,
+		'passed' => extension_loaded('tokenizer'),
+		'solution' => 'Needed to check the plugins before installing them. On Debian and Ubuntu it is in the package <code>php-common</code>.',
+		'link' => 'https://www.php.net/manual/en/book.tokenizer.php'
+	);
+
+	foreach ($checks as $check) {
+		if (!$check['passed']) {
+			error_log(($check['required'] ? '[ERROR]' : '[WARN]') . ' Installer check failed: '  . $check['name'], 0);
+		}
+	}
+
+	return $checks;
+}
+
+// Page with the table of checks, in English because the languages are not loaded yet
+function showChecks($checks, $canContinue)
+{
+	showHead('Bludit Installer', 'en', 'ltr');
+?>
+<body class="login">
+	<div class="login-container login-container-wide">
+		<div class="login-card">
+			<div class="login-logo">
+				<div class="logo-icon">
+					<img src="bl-kernel/img/logo.svg" alt="">
+				</div>
+				<h1>Bludit Installer</h1>
+				<p><?php echo $canContinue ? 'You can install Bludit, but some features will not work' : 'The server needs some changes before installing Bludit' ?></p>
+			</div>
+
+			<table class="checks">
+				<thead>
+					<tr>
+						<th scope="col">Check</th>
+						<th scope="col">Result</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ($checks as $check) : ?>
+						<tr>
+							<td>
+								<div class="check-name"><?php echo $check['name'] ?></div>
+								<?php if (!$check['passed']) : ?>
+									<div class="check-solution"><?php echo $check['solution'] ?> <a href="<?php echo $check['link'] ?>" target="_blank" rel="noopener">Read more</a></div>
+								<?php endif ?>
+							</td>
+							<td>
+								<?php if ($check['passed']) : ?>
+									<span class="check-result check-passed">&#10003; Passed</span>
+								<?php elseif (!$check['required']) : ?>
+									<span class="check-result check-recommended">! Recommended</span>
+								<?php else : ?>
+									<span class="check-result check-failed">&#10007; Failed</span>
+								<?php endif ?>
+							</td>
+						</tr>
+					<?php endforeach ?>
+				</tbody>
+			</table>
+
+			<a class="btn btn-login" href="">Check again</a>
+			<?php if ($canContinue) : ?>
+				<a class="btn btn-continue" href="?continue=true">Continue anyway</a>
+			<?php endif ?>
+		</div>
+	</div>
+</body>
+
+</html>
+<?php
+}
+
+// Head of the HTML and styles, shared by the installer and the table of checks
+function showHead($title, $language, $direction)
+{
+?>
+<!DOCTYPE html>
+<html lang="<?php echo $language ?>" dir="<?php echo $direction ?>">
+
+<head>
+	<title><?php echo $title ?></title>
+	<meta charset="<?php echo CHARSET ?>">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<meta name="robots" content="noindex,nofollow">
+
+	<!-- Favicon -->
+	<link rel="shortcut icon" type="image/x-icon" href="bl-kernel/img/favicon.png?version=<?php echo time() ?>">
+
+	<!-- CSS -->
+	<link rel="stylesheet" type="text/css" href="bl-kernel/css/bootstrap5.min.css?version=<?php echo time() ?>">
+	<link rel="stylesheet" type="text/css" href="bl-kernel/admin/themes/booty/css/bludit.css?version=<?php echo time() ?>">
+	<link rel="stylesheet" type="text/css" href="bl-kernel/admin/themes/booty/css/bludit.bootstrap.css?version=<?php echo time() ?>">
+
+	<!-- Javascript -->
+	<script charset="utf-8" src="bl-kernel/js/jquery.min.js?version=<?php echo time() ?>"></script>
+	<script charset="utf-8" src="bl-kernel/js/bootstrap5.bundle.min.js?version=<?php echo time() ?>"></script>
+	<script charset="utf-8" src="bl-kernel/js/jstz.min.js?version=<?php echo time() ?>"></script>
+
+	<style>
+		/* Same look as the login form, see bl-kernel/admin/themes/booty/login.php */
+		body.login {
+			min-height: 100vh;
+			min-height: 100dvh;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			background: linear-gradient(135deg, #1e88e5 0%, #1565c0 50%, #0d47a1 100%);
+			padding: 20px;
+		}
+
+		.login-container {
+			width: 100%;
+			max-width: 420px;
+		}
+
+		.login-card {
+			background: var(--bg-card);
+			border-radius: var(--radius-md);
+			box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+			padding: 36px;
+			animation: fadeInUp 0.4s ease-out;
+		}
+
+		@media (max-width: 400px) {
+			body.login {
+				padding: 16px;
+			}
+
+			.login-card {
+				padding: 24px 20px;
 			}
 		}
-	}
 
-	// Check mod_rewrite module
-	if (function_exists('apache_get_modules')) {
-		if (!in_array('mod_rewrite', apache_get_modules())) {
-			$errorText = 'Module mod_rewrite is not installed or loaded.';
-			error_log('[ERROR] ' . $errorText, 0);
-			array_push($output, $errorText);
+		@keyframes fadeInUp {
+			from {
+				opacity: 0;
+				transform: translateY(12px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
 		}
-	}
 
-	// Try to create the directory content
-	@mkdir(PATH_CONTENT, DIR_PERMISSIONS, true);
+		.login-logo {
+			text-align: center;
+			margin-bottom: 24px;
+		}
 
-	// Check if the directory content is writeable.
-	if (!is_writable(PATH_CONTENT)) {
-		$errorText = 'Writing test failure, check directory "bl-content" permissions.';
-		error_log('[ERROR] ' . $errorText, 0);
-		array_push($output, $errorText);
-	}
+		.login-logo .logo-icon {
+			width: 52px;
+			height: 52px;
+			background: var(--bg-brand);
+			border-radius: var(--radius-sm);
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			margin-bottom: 12px;
+		}
 
-	return $output;
+		.login-logo .logo-icon img {
+			width: 26px;
+			height: 26px;
+			filter: brightness(0) invert(1);
+		}
+
+		.login-logo h1 {
+			font-size: 1.25rem;
+			font-weight: var(--font-weight-semibold);
+			color: var(--text-primary);
+			margin: 0;
+		}
+
+		.login-logo p {
+			color: var(--text-secondary);
+			font-size: 0.9rem;
+			margin: 4px 0 0;
+		}
+
+		.login-card .form-group {
+			margin-bottom: 16px;
+		}
+
+		.login-card .form-group label {
+			font-weight: var(--font-weight-medium);
+			color: var(--text-secondary);
+			margin-bottom: 6px;
+			font-size: 0.85rem;
+		}
+
+		.login-card .form-control,
+		.login-card .form-select {
+			border: 2px solid var(--border-color);
+			border-radius: var(--radius-sm);
+			padding-top: 10px;
+			padding-bottom: 10px;
+			/* 16px, not rem: iOS Safari zooms in on inputs under 16px */
+			font-size: 16px;
+			height: auto;
+			transition: all 0.2s ease;
+			background-color: var(--bg-main);
+			color: var(--text-primary);
+		}
+
+		.login-card .form-control:focus,
+		.login-card .form-select:focus {
+			border-color: #0078D4 !important;
+			box-shadow: none !important;
+			background-color: var(--bg-card);
+		}
+
+		.login-card .form-control:disabled {
+			color: var(--text-secondary);
+			background-color: var(--bg-sidebar);
+		}
+
+		.login-card .btn-login {
+			background: #0078D4;
+			border: none;
+			border-radius: var(--radius-sm);
+			padding: 11px 16px;
+			margin-top: 8px;
+			font-size: 0.95rem;
+			font-weight: var(--font-weight-semibold);
+			color: white;
+			width: 100%;
+			transition: all 0.2s ease;
+		}
+
+		.login-card .btn-login:hover {
+			background: #005A9E;
+		}
+
+		.login-card .btn-login svg {
+			margin-inline-start: 8px;
+			vertical-align: middle;
+		}
+
+		[dir="rtl"] .login-card .btn-login svg {
+			transform: scaleX(-1);
+		}
+
+		.login-alert {
+			border: none;
+			border-radius: var(--radius-sm);
+			padding: 12px 16px;
+			margin-bottom: 20px;
+			font-weight: var(--font-weight-medium);
+			font-size: 0.9rem;
+			background: var(--color-danger);
+			color: white;
+			box-shadow: var(--shadow-md);
+		}
+
+		/* Table of checks */
+		.login-container-wide {
+			max-width: 600px;
+		}
+
+		.checks {
+			width: 100%;
+			margin-bottom: 16px;
+			font-size: 0.9rem;
+		}
+
+		.checks th {
+			padding: 0 0 8px;
+			color: var(--text-secondary);
+			font-size: 0.85rem;
+			font-weight: var(--font-weight-medium);
+		}
+
+		.checks td {
+			padding: 10px 0;
+			border-top: 1px solid var(--border-color);
+			vertical-align: top;
+		}
+
+		.checks th:last-child,
+		.checks td:last-child {
+			padding-inline-start: 16px;
+			text-align: end;
+			white-space: nowrap;
+		}
+
+		.check-name {
+			color: var(--text-primary);
+			font-weight: var(--font-weight-medium);
+		}
+
+		.check-solution {
+			margin-top: 4px;
+			color: var(--text-secondary);
+			font-size: 0.85rem;
+		}
+
+		.check-result {
+			font-weight: var(--font-weight-semibold);
+		}
+
+		.check-passed {
+			color: var(--color-success-dark);
+		}
+
+		.check-recommended {
+			color: var(--color-warning);
+		}
+
+		.btn-continue {
+			display: block;
+			margin-top: 8px;
+			color: var(--text-secondary);
+			font-size: 0.9rem;
+		}
+
+		.btn-continue:hover {
+			color: var(--text-primary);
+			text-decoration: underline;
+		}
+
+		.check-failed {
+			color: var(--color-danger);
+		}
+
+		/* Label of the password with the button to generate one */
+		.label-row {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+		}
+
+		.btn-generate {
+			padding: 0;
+			border: 0;
+			background: transparent;
+			color: #0078D4;
+			font-size: 0.85rem;
+			font-weight: var(--font-weight-medium);
+		}
+
+		.btn-generate:hover {
+			color: #005A9E;
+			text-decoration: underline;
+		}
+
+		/* Input icons, physical padding from the page direction */
+		.input-icon-wrapper {
+			position: relative;
+		}
+
+		.input-icon-wrapper .form-control {
+			padding-left: 38px;
+			padding-right: 14px;
+		}
+
+		[dir="rtl"] .input-icon-wrapper .form-control {
+			padding-left: 14px;
+			padding-right: 38px;
+		}
+
+		.input-icon-wrapper .form-control.has-password-toggle {
+			padding-right: 44px;
+		}
+
+		[dir="rtl"] .input-icon-wrapper .form-control.has-password-toggle {
+			padding-left: 44px;
+		}
+
+		.input-icon-wrapper .form-control::-ms-reveal {
+			display: none;
+		}
+
+		.input-icon-wrapper .input-icon {
+			position: absolute;
+			inset-inline-start: 14px;
+			top: 50%;
+			transform: translateY(-50%);
+			color: var(--text-muted);
+			pointer-events: none;
+		}
+
+		.input-icon-wrapper .form-control:focus + .input-icon,
+		.input-icon-wrapper .form-control:not(:disabled):not(:placeholder-shown) + .input-icon {
+			color: #0078D4;
+		}
+
+		.input-icon-wrapper .password-toggle {
+			position: absolute;
+			top: 0;
+			inset-inline-end: 0;
+			bottom: 0;
+			width: 44px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 0;
+			border: 0;
+			background: transparent;
+			color: var(--text-muted);
+			cursor: pointer;
+		}
+
+		.input-icon-wrapper .password-toggle:hover,
+		.input-icon-wrapper .password-toggle:focus-visible {
+			color: var(--text-primary);
+		}
+
+		.input-icon-wrapper .password-toggle:focus-visible,
+		.btn-generate:focus-visible {
+			outline: 2px solid var(--color-secondary);
+			outline-offset: -4px;
+			border-radius: var(--radius-sm);
+		}
+
+		.btn-generate:focus-visible {
+			outline-offset: 2px;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.login-card {
+				animation: none;
+			}
+
+			.login-card .form-control,
+			.login-card .form-select,
+			.login-card .btn-login {
+				transition: none;
+			}
+		}
+	</style>
+</head>
+
+<?php
 }
 
 // Install Bludit
@@ -737,20 +1225,19 @@ function redirect($url)
 // MAIN
 // ============================================================================
 
-if (alreadyInstalled()) {
-	$errorText = 'Bludit is already installed ;)';
-	error_log('[ERROR] ' . $errorText, 0);
-	exit($errorText);
-}
+// When Bludit is already installed only a message is shown, nothing is installed or checked
+$alreadyInstalled = alreadyInstalled();
 
+if ($alreadyInstalled) {
+	error_log('[ERROR] Bludit is already installed ;)', 0);
+}
 // Install a demo, just call the install.php?demo=true
-if (isset($_GET['demo'])) {
+elseif (isset($_GET['demo'])) {
 	install('demo123', 'UTC');
 	redirect(HTML_PATH_ROOT);
 }
-
 // Install by POST method
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+elseif ($_SERVER['REQUEST_METHOD'] == 'POST') {
 	if (Text::length($_POST['password']) < 6) {
 		$errorText = $L->g('password-must-be-at-least-6-characters-long');
 		error_log('[ERROR] ' . $errorText, 0);
@@ -760,306 +1247,91 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 	}
 }
 
+showHead($L->get('Bludit Installer'), $L->currentLanguageShortVersion(), $L->direction());
 ?>
-<!DOCTYPE html>
-<html lang="<?php echo $L->currentLanguageShortVersion() ?>">
-
-<head>
-	<title><?php echo $L->get('Bludit Installer') ?></title>
-	<meta charset="<?php echo CHARSET ?>">
-	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<meta name="robots" content="noindex,nofollow">
-
-	<!-- Favicon -->
-	<link rel="shortcut icon" type="image/x-icon" href="bl-kernel/img/favicon.png?version=<?php echo time() ?>">
-
-	<!-- CSS -->
-	<link rel="stylesheet" type="text/css" href="bl-kernel/css/bootstrap5.min.css?version=<?php echo time() ?>">
-	<link rel="stylesheet" type="text/css" href="bl-kernel/admin/themes/booty/css/bludit.css?version=<?php echo time() ?>">
-
-	<!-- Javascript -->
-	<script charset="utf-8" src="bl-kernel/js/jquery.min.js?version=<?php echo time() ?>"></script>
-	<script charset="utf-8" src="bl-kernel/js/bootstrap5.bundle.min.js?version=<?php echo time() ?>"></script>
-	<script charset="utf-8" src="bl-kernel/js/jstz.min.js?version=<?php echo time() ?>"></script>
-
-	<style>
-		body.login {
-			min-height: 100vh;
-			display: flex;
-			flex-direction: column;
-			justify-content: center;
-			align-items: center;
-			background: linear-gradient(135deg, #1e88e5 0%, #1565c0 50%, #0d47a1 100%);
-			padding: 20px;
-		}
-
-		.installer-container {
-			width: 100%;
-			max-width: 480px;
-		}
-
-		.installer-card {
-			background: #ffffff;
-			border-radius: 16px;
-			box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-			padding: 40px;
-			animation: fadeInUp 0.5s ease-out;
-		}
-
-		@keyframes fadeInUp {
-			from {
-				opacity: 0;
-				transform: translateY(20px);
-			}
-
-			to {
-				opacity: 1;
-				transform: translateY(0);
-			}
-		}
-
-		.installer-logo {
-			text-align: center;
-			margin-bottom: 30px;
-		}
-
-		.installer-logo .logo-icon {
-			width: 70px;
-			height: 70px;
-			background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
-			border-radius: 16px;
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
-			margin-bottom: 15px;
-			box-shadow: 0 8px 20px rgba(21, 101, 192, 0.4);
-		}
-
-		.installer-logo .logo-icon img {
-			width: 36px;
-			height: 36px;
-			filter: brightness(0) invert(1);
-		}
-
-		.installer-logo h1 {
-			font-size: 1.5rem;
-			font-weight: 600;
-			color: #1a1a2e;
-			margin: 0;
-			text-transform: uppercase;
-		}
-
-		.installer-logo p {
-			color: #6c757d;
-			font-size: 0.9rem;
-			margin-top: 5px;
-		}
-
-		.installer-card .form-control {
-			border: 2px solid #e9ecef;
-			border-radius: 10px;
-			padding: 12px 16px;
-			font-size: 0.95rem;
-			transition: all 0.3s ease;
-			background-color: #f8f9fa;
-			line-height: 1.5;
-			height: auto;
-		}
-
-		.installer-card select.form-control {
-			padding: 10px 16px;
-			height: 46px;
-		}
-
-		.installer-card .form-control:focus {
-			border-color: #1e88e5;
-			box-shadow: 0 0 0 4px rgba(30, 136, 229, 0.15);
-			background-color: #fff;
-		}
-
-		.installer-card .form-control::placeholder {
-			color: #adb5bd;
-		}
-
-		.installer-card .form-group {
-			margin-bottom: 20px;
-		}
-
-		.installer-card .form-group label {
-			font-weight: 500;
-			color: #495057;
-			margin-bottom: 10px;
-			font-size: 0.9rem;
-		}
-
-		.installer-card .btn-primary {
-			background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
-			border: none;
-			border-radius: 10px;
-			padding: 12px 18px;
-			font-size: 0.95rem;
-			font-weight: 600;
-			color: white;
-			width: 100%;
-			transition: all 0.3s ease;
-			box-shadow: 0 4px 15px rgba(21, 101, 192, 0.4);
-		}
-
-		.installer-card .btn-primary:hover {
-			transform: translateY(-2px);
-			box-shadow: 0 6px 20px rgba(21, 101, 192, 0.5);
-		}
-
-		.installer-card .btn-primary:active {
-			transform: translateY(0);
-		}
-
-		.installer-card .form-check {
-			margin-bottom: 25px;
-			margin-top: 15px;
-		}
-
-		.installer-card .form-check-input {
-			width: 18px;
-			height: 18px;
-			margin-top: 0;
-			border: 2px solid #dee2e6;
-			border-radius: 4px;
-		}
-
-		.installer-card .form-check-input:checked {
-			background-color: #1e88e5;
-			border-color: #1e88e5;
-		}
-
-		.installer-card .form-check-label {
-			color: #6c757d;
-			font-size: 0.9rem;
-			padding-left: 8px;
-		}
-
-		.alert {
-			border: none;
-			border-radius: 10px;
-			padding: 15px 20px;
-			margin-bottom: 25px;
-			font-size: 0.9rem;
-		}
-
-		.alert-danger {
-			background-color: #fee;
-			color: #c62828;
-		}
-
-		.error-table {
-			background-color: #fff3cd;
-			border: 2px solid #ffc107;
-			border-radius: 10px;
-			padding: 20px;
-			margin-bottom: 20px;
-		}
-
-		.error-table th {
-			color: #856404;
-			font-weight: 500;
-			font-size: 0.9rem;
-		}
-
-		.installer-description {
-			color: #6c757d;
-			font-size: 0.9rem;
-			margin-bottom: 25px;
-			text-align: center;
-		}
-
-		.input-group-append {
-			margin-left: -1px;
-		}
-
-		.btn-generate {
-			background: #f8f9fa;
-			border: 2px solid #e9ecef;
-			border-left: none;
-			border-radius: 0 10px 10px 0;
-			color: #495057;
-			padding: 12px 16px;
-			transition: all 0.3s ease;
-			font-size: 0.9rem;
-			white-space: nowrap;
-		}
-
-		.btn-generate:hover {
-			background: #e9ecef;
-			border-color: #dee2e6;
-			color: #212529;
-		}
-
-		.btn-generate:focus {
-			outline: none;
-			box-shadow: 0 0 0 4px rgba(30, 136, 229, 0.15);
-			border-color: #1e88e5;
-		}
-
-		.input-group .form-control {
-			border-radius: 10px 0 0 10px;
-		}
-
-		.input-group {
-			display: flex;
-		}
-	</style>
-</head>
-
 <body class="login">
-	<div class="installer-container">
-		<div class="installer-card">
-			<div class="installer-logo">
+	<div class="login-container">
+		<div class="login-card">
+			<div class="login-logo">
 				<div class="logo-icon">
-					<img src="bl-kernel/admin/themes/booty/logo.svg" alt="Bludit">
+					<img src="bl-kernel/img/logo.svg" alt="">
 				</div>
 				<h1><?php echo $L->get('Bludit Installer') ?></h1>
+				<?php if ($alreadyInstalled) : ?>
+					<p><?php echo $L->get('Bludit is already installed') ?> ;)</p>
+				<?php elseif (isset($_GET['language'])) : ?>
+					<p><?php echo $L->get('choose-a-password-for-the-user-admin') ?></p>
+				<?php endif ?>
 			</div>
 
 			<?php
-			$system = checkSystem();
-			if (!empty($system)) {
-				foreach ($system as $error) {
-					echo '<div class="error-table"><strong>' . $error . '</strong></div>';
-				}
+			if ($alreadyInstalled) {
+			?>
+				<a class="btn btn-login" href="<?php echo HTML_PATH_ROOT ?>admin/">
+					<span><?php $L->p('Go to the admin panel') ?></span>
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M5 12h14"></path>
+						<path d="M12 5l7 7-7 7"></path>
+					</svg>
+				</a>
+			<?php
 			} elseif (isset($_GET['language'])) {
 			?>
-				<p class="installer-description"><?php echo $L->get('choose-a-password-for-the-user-admin') ?></p>
-
 				<?php if (!empty($errorText)) : ?>
-					<div class="alert alert-danger"><?php echo $errorText ?></div>
+					<div class="login-alert" role="alert"><?php echo $errorText ?></div>
 				<?php endif ?>
 
 				<form id="jsformInstaller" method="post" action="" autocomplete="off">
 					<input type="hidden" name="timezone" id="jstimezone" value="UTC">
 
 					<div class="form-group">
-						<label for="jsusername">Username</label>
-						<input type="text" dir="auto" value="admin" class="form-control" id="jsusername" name="username" placeholder="Username" disabled>
-					</div>
-
-					<div class="form-group">
-						<label for="jspassword"><?php $L->p('Password') ?></label>
-						<div class="input-group">
-							<input type="password" class="form-control" id="jspassword" name="password" placeholder="<?php $L->p('Password') ?>">
-							<div class="input-group-append">
-								<button type="button" class="btn btn-generate" id="jsgeneratePassword" title="Generate secure password">Generate</button>
-							</div>
+						<label for="jsusername"><?php $L->p('Username') ?></label>
+						<div class="input-icon-wrapper">
+							<input type="text" dir="auto" value="admin" class="form-control" id="jsusername" name="username" disabled>
+							<span class="input-icon">
+								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+									<circle cx="12" cy="7" r="4"></circle>
+								</svg>
+							</span>
 						</div>
 					</div>
 
-					<div class="form-check">
-						<input role="button" class="form-check-input" type="checkbox" value="" id="jsshowPassword">
-						<label class="form-check-label" for="jsshowPassword"><?php $L->p('Show password') ?></label>
+					<div class="form-group">
+						<div class="label-row">
+							<label for="jspassword"><?php $L->p('Password') ?></label>
+							<button type="button" class="btn-generate" id="jsgeneratePassword" title="Generate secure password">Generate</button>
+						</div>
+						<div class="input-icon-wrapper">
+							<input type="password" class="form-control has-password-toggle" id="jspassword" name="password" placeholder=" " autocomplete="new-password" autofocus required>
+							<span class="input-icon">
+								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+									<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+								</svg>
+							</span>
+							<button type="button" class="password-toggle" id="jspasswordToggle" aria-controls="jspassword" aria-pressed="false" aria-label="<?php $L->p('Show password') ?>" title="<?php $L->p('Show password') ?>">
+								<svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
+									<circle cx="12" cy="12" r="3"></circle>
+								</svg>
+								<svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+									<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+									<path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+									<path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+									<line x1="2" y1="2" x2="22" y2="22"></line>
+								</svg>
+							</button>
+						</div>
 					</div>
 
-					<div class="form-group mt-4">
-						<button type="submit" class="btn btn-primary" name="install"><?php $L->p('Install') ?></button>
-					</div>
+					<button type="submit" class="btn btn-login" name="install">
+						<span><?php $L->p('Install') ?></span>
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M5 12h14"></path>
+							<path d="M12 5l7 7-7 7"></path>
+						</svg>
+					</button>
 				</form>
 			<?php
 			} else {
@@ -1067,7 +1339,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 				<form id="jsformLanguage" method="get" action="" autocomplete="off">
 					<div class="form-group">
 						<label for="jslanguage"><?php echo $L->get('Choose your language') ?></label>
-						<select id="jslanguage" name="language" class="form-control">
+						<select id="jslanguage" name="language" class="form-select">
 							<?php
 							$htmlOptions = getLanguageList();
 							foreach ($htmlOptions as $fname => $native) {
@@ -1077,9 +1349,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 						</select>
 					</div>
 
-					<div class="form-group mt-4">
-						<button type="submit" class="btn btn-primary"><?php $L->p('Next') ?></button>
-					</div>
+					<button type="submit" class="btn btn-login">
+						<span><?php $L->p('Next') ?></span>
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M5 12h14"></path>
+							<path d="M12 5l7 7-7 7"></path>
+						</svg>
+					</button>
 				</form>
 			<?php
 			}
@@ -1093,15 +1369,32 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 			var timezone = jstz.determine();
 			$("#jstimezone").val(timezone.name());
 
-			// Show password
-			$("#jsshowPassword").on("click", function() {
-				var input = document.getElementById("jspassword");
+			// Show/hide password
+			var labels = {
+				show: <?php echo json_encode($L->g('Show password')) ?>,
+				hide: <?php echo json_encode($L->g('Hide password')) ?>
+			};
 
-				if (!$(this).is(':checked')) {
-					input.setAttribute("type", "password");
-				} else {
-					input.setAttribute("type", "text");
-				}
+			function showPassword(show) {
+				var label = show ? labels.hide : labels.show;
+				$("#jspassword").attr("type", show ? "text" : "password");
+				$("#jspasswordToggle").attr({
+					"aria-pressed": show ? "true" : "false",
+					"aria-label": label,
+					"title": label
+				});
+				// SVG elements have no "hidden" property, toggle the attribute
+				$("#jspasswordToggle .icon-eye").attr("hidden", show ? "" : null);
+				$("#jspasswordToggle .icon-eye-off").attr("hidden", show ? null : "");
+			}
+
+			// Keep the focus (and the phone keyboard) on the password field
+			$("#jspasswordToggle").on("mousedown", function(event) {
+				event.preventDefault();
+			});
+
+			$("#jspasswordToggle").on("click", function() {
+				showPassword($("#jspassword").attr("type") === "password");
 			});
 
 			// Generate password
@@ -1125,8 +1418,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 				}
 
 				$("#jspassword").val(password);
-				$("#jspassword").attr("type", "text");
-				$("#jsshowPassword").prop("checked", true);
+				showPassword(true);
 			});
 		});
 	</script>
