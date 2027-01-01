@@ -263,7 +263,6 @@ echo Bootstrap::formInputHidden(array(
 		'label' => 'URL',
 		'value' => $site->url(),
 		'class' => '',
-		'placeholder' => '',
 		'tip' => $L->g('full-url-of-your-site'),
 		'placeholder' => 'https://'
 	));
@@ -341,7 +340,6 @@ echo Bootstrap::formInputHidden(array(
 		'label' => $L->g('Homepage'),
 		'value' => $site->titleFormatHomepage(),
 		'class' => '',
-		'placeholder' => '',
 		'tip' => $L->g('Variables allowed') . ' <code>{{site-title}}</code> <code>{{site-slogan}}</code> <code>{{site-description}}</code>',
 		'placeholder' => ''
 	));
@@ -351,7 +349,6 @@ echo Bootstrap::formInputHidden(array(
 		'label' => $L->g('Pages'),
 		'value' => $site->titleFormatPages(),
 		'class' => '',
-		'placeholder' => '',
 		'tip' => $L->g('Variables allowed') . ' <code>{{page-title}}</code> <code>{{page-description}}</code> <code>{{site-title}}</code> <code>{{site-slogan}}</code> <code>{{site-description}}</code>',
 		'placeholder' => ''
 	));
@@ -361,7 +358,6 @@ echo Bootstrap::formInputHidden(array(
 		'label' => $L->g('Category'),
 		'value' => $site->titleFormatCategory(),
 		'class' => '',
-		'placeholder' => '',
 		'tip' => $L->g('Variables allowed') . ' <code>{{category-name}}</code> <code>{{site-title}}</code> <code>{{site-slogan}}</code> <code>{{site-description}}</code>',
 		'placeholder' => ''
 	));
@@ -371,7 +367,6 @@ echo Bootstrap::formInputHidden(array(
 		'label' => $L->g('Tag'),
 		'value' => $site->titleFormatTag(),
 		'class' => '',
-		'placeholder' => '',
 		'tip' => $L->g('Variables allowed') . ' <code>{{tag-name}}</code> <code>{{site-title}}</code> <code>{{site-slogan}}</code> <code>{{site-description}}</code>',
 		'placeholder' => ''
 	));

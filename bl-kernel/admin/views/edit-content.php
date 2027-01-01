@@ -258,7 +258,6 @@ if (empty($savedRaw)) {
 						if ($options['type'] == "string") {
 							echo Bootstrap::formInputTextBlock(array(
 								'name' => 'custom[' . $field . ']',
-								'value' => (isset($options['default']) ? $options['default'] : ''),
 								'tip' => (isset($options['tip']) ? $options['tip'] : ''),
 								'label' => (isset($options['label']) ? $options['label'] : ''),
 								'placeholder' => (isset($options['placeholder']) ? $options['placeholder'] : ''),
