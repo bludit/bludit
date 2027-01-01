@@ -49,6 +49,8 @@ class pluginTags extends Plugin
 		// Tag cloud, font size scaled between minSize and maxSize (em) by the amount of pages
 		$minSize = 0.8;
 		$maxSize = 1.8;
+		$minCount = 0;
+		$maxCount = 0;
 		if ($tagCloud && !empty($tags->db)) {
 			$counts = array_map(function ($fields) {
 				return count($fields['list']);

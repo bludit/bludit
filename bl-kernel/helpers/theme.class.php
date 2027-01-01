@@ -118,6 +118,7 @@ class Theme
 		global $WHERE_AM_I;
 		global $page;
 
+		$format = '';
 		if ($WHERE_AM_I == 'page') {
 			$format = $site->titleFormatPages();
 			$format = Text::replace('{{page-title}}', $page->title(), $format);

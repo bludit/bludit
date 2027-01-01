@@ -81,11 +81,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 // ============================================================================
 // Main after POST
 // ============================================================================
+$pageKey = $layout['parameters'];
+
 try {
-	$pageKey = $layout['parameters'];
 	$page = new Page($pageKey);
 } catch (Exception $e) {
-	Log::set(__METHOD__.LOG_SEP.'Error occurred when trying to get the page: '.$pageKey, LOG_TYPE_ERROR);
+	Log::set('Error occurred when trying to get the page: '.$pageKey, LOG_TYPE_ERROR);
 	Redirect::page('content');
 }
 

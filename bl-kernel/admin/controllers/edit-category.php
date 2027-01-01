@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 $categoryKey = $layout['parameters'];
 
 if (!$categories->exists($categoryKey)) {
-	Log::set(__METHOD__.LOG_SEP.'Error occurred when trying to get the category: '.$categoryKey);
+	Log::set('Error occurred when trying to get the category: '.$categoryKey);
 	Redirect::page('categories');
 }
 

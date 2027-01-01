@@ -251,6 +251,9 @@ class McpOAuth
 		header('Access-Control-Max-Age: 86400');
 	}
 
+	/**
+	 * @return never
+	 */
 	public static function json($code, $data)
 	{
 		http_response_code($code);

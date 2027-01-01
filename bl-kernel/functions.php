@@ -100,6 +100,7 @@ function buildPagesFor($for, $categoryKey = false, $tagKey = false)
   // Get the page number from URL
   $pageNumber = $url->pageNumber();
 
+  $list = false;
   if ($for == 'home') {
     $onlyPublished = true;
     $numberOfItems = $site->itemsPerPage();

@@ -527,6 +527,9 @@ class pluginAPI extends Plugin
 		return $parameters;
 	}
 
+	/**
+	 * @return never
+	 */
 	private function response($code = 200, $message = 'OK', $data = array())
 	{
 		header('HTTP/1.1 ' . $code . ' ' . $message);
