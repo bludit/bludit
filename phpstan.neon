@@ -1,0 +1,44 @@
+parameters:
+    level: 1
+
+    # The lowest supported version
+    phpVersion: 80000
+
+    paths:
+        - bl-kernel
+        - bl-plugins
+        - bl-themes
+        - index.php
+        - install.php
+
+    excludePaths:
+        analyse:
+            # Third-party library
+            - bl-kernel/parsedown.class.php
+
+    ignoreErrors:
+        # Global variables from bl-kernel/boot, the included files share them
+        -
+            identifier: variable.undefined
+            message: '#^Variable \$(L|WHERE_AM_I|categories|content|language|layout|login|page|pages|plugins|pluginsInstalled|security|site|staticContent|syslog|tags|themePlugin|url|users) might not be defined\.$#'
+
+        # Variables from the file that includes the view
+        -
+            identifier: variable.undefined
+            message: '#might not be defined\.$#'
+            paths:
+                - bl-kernel/admin/views/*
+                - bl-plugins/mcp/views/*
+
+        # Constants defined at runtime
+        -
+            identifier: constant.notFound
+            message: '#^Constant (CORE_UPDATE_\w+|HTML_PATH_ROOT|PAGE_IMAGES_KEY) not found\.$#'
+
+        # The user can set $base by hand there
+        -
+            identifier: empty.variable
+            message: '#^Variable \$base in empty\(\)#'
+            paths:
+                - bl-kernel/boot/init.php
+                - install.php
