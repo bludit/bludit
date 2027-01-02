@@ -44,6 +44,7 @@ As a Flat-File CMS, Bludit offers unparalleled flexibility and speed. Plus, with
 - PHP [gd](http://php.net/manual/en/book.image.php) module for image processing.
 - PHP [dom](http://php.net/manual/en/book.dom.php) module for DOM manipulation.
 - PHP [json](http://php.net/manual/en/book.json.php) module for JSON manipulation.
+- PHP [exif](https://www.php.net/manual/en/book.exif.php) module (optional) to rotate the thumbnails of photos taken with a phone.
 
 ## Installation
 
