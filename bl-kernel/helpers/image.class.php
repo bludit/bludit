@@ -57,15 +57,10 @@ class Image {
                 break;
 
             case 'png':
-                // *** Scale quality from 0-100 to 0-9
-                $scaleQuality = round(($imageQuality/100) * 9);
-
-                // *** Invert quality setting as 0 is best, not 9
-                $invertScaleQuality = 9 - $scaleQuality;
-
+                // PNG is lossless, the compression only changes the size of the file
                 // Checking for PNG support
                 if (imagetypes() & IMG_PNG) {
-                    imagepng($this->imageResized, $path_complete, $invertScaleQuality);
+                    imagepng($this->imageResized, $path_complete, 9);
                 }
                 break;
             case 'webp':
