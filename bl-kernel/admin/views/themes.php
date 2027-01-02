@@ -20,7 +20,7 @@ foreach ($themes as $theme) {
   echo '
 	<tr ' . ($theme['dirname'] == $site->theme() ? 'class="row-active"' : '') . '>
 		<td class="align-middle">
-		<div class="row-title">'.$theme['name'].($theme['dirname']==$site->theme()?'<span class="status-badge status-badge-inline status-published ms-2">'.$L->g('Active').'</span>':'').'</div>
+		<div class="row-title">'.$theme['name'].(!empty($theme['pro'])?'<span class="status-badge status-badge-inline status-pro ms-2">PRO</span>':'').($theme['dirname']==$site->theme()?'<span class="status-badge status-badge-inline status-published ms-2">'.$L->g('Active').'</span>':'').'</div>
 			<div class="row-links">
 	';
 

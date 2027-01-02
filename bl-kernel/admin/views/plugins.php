@@ -40,6 +40,11 @@ function pluginUpdateAvailable($plugin, $pluginsAvailable) {
 	return false;
 }
 
+// Badge next to the name of the plugins that are part of Bludit PRO
+function proBadge($plugin) {
+	return $plugin->pro() ? '<span class="status-badge status-badge-inline status-pro ms-2">PRO</span>' : '';
+}
+
 // Buttons to update and delete a plugin, plain forms so the action is a POST
 // protected by the tokenCSRF, the links to activate and deactivate are GET
 function postLink($url, $text) {
@@ -126,7 +131,7 @@ foreach ($pluginsInstalled as $plugin) {
 	echo '<tr id="' . $plugin->className() . '" class="searchItem">';
 
 	echo '<td class="align-middle w-25">
-		<div class="searchText row-title">' . $plugin->name() . '</div>
+		<div class="searchText row-title">' . $plugin->name() . proBadge($plugin) . '</div>
 		<div class="row-links">';
 	if (method_exists($plugin, 'form')) {
 		echo '<a href="' . HTML_PATH_ADMIN_ROOT . 'configure-plugin/' . $plugin->className() . '">' . $L->g('Settings') . '</a>';
@@ -189,7 +194,7 @@ foreach ($pluginsNotInstalled as $plugin) {
 	}
 
 	echo '<td class="align-middle w-25">
-		<div class="searchText row-title">' . $plugin->name() . '</div>
+		<div class="searchText row-title">' . $plugin->name() . proBadge($plugin) . '</div>
 		<div class="row-links">
 			' . $activate . '
 			' . pluginActions($plugin, $pluginsAvailable) . '
