@@ -219,6 +219,7 @@ class PluginInstaller {
 		$backup = PATH_TMP . 'plugin-backup-' . uniqid() . DS;
 		if (!Filesystem::copyRecursive(PATH_PLUGINS . $id, $backup)) {
 			self::cleanUp($plugin['staging']);
+			self::cleanUp($backup);
 			return self::fail($L->g('Unable to update the plugin'), 'Unable to backup the plugin ' . $id . ' before the update.');
 		}
 
@@ -228,8 +229,12 @@ class PluginInstaller {
 		if (!$updated) {
 			// Restore the previous version, the site must not be left without the plugin
 			Filesystem::deleteRecursive(PATH_PLUGINS . $id);
-			Filesystem::copyRecursive($backup, PATH_PLUGINS . $id);
+			$restored = Filesystem::copyRecursive($backup, PATH_PLUGINS . $id);
 			self::cleanUp($plugin['staging']);
+			if (!$restored) {
+				// The backup is the only copy left of the plugin
+				return self::fail($L->g('Unable to update the plugin'), 'Unable to restore the plugin ' . $id . ', the previous version is in ' . $backup);
+			}
 			self::cleanUp($backup);
 			return self::fail($L->g('Unable to update the plugin'), 'Unable to copy the new version of the plugin ' . $id . ', the previous version was restored.');
 		}
